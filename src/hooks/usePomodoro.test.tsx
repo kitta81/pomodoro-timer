@@ -97,10 +97,10 @@ describe('usePomodoro', () => {
 
   it('タブのタイトルに残り時間とフェーズが出る', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
-    expect(document.title).toBe('25:00 集中 - ポモドーロタイマー');
+    expect(document.title).toBe('25:00 フォーカス - ポモドーロタイマー');
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(1000));
-    expect(document.title).toBe('24:59 集中 - ポモドーロタイマー');
+    expect(document.title).toBe('24:59 フォーカス - ポモドーロタイマー');
   });
 
   it('完了したセッションがlocalStorageに保存される', () => {

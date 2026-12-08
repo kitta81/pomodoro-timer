@@ -9,18 +9,18 @@ describe('LimitBreakOverlay', () => {
     expect(screen.queryByRole('dialog', { name: 'Limit Break' })).toBeNull();
   });
 
-  it('開いているときは LIMIT BREAK と休憩ボタンを表示する', () => {
+  it('開いているときは LIMIT BREAK とブレイクボタンを表示する', () => {
     render(<LimitBreakOverlay open onClose={() => undefined} />);
     expect(screen.getByRole('dialog', { name: 'Limit Break' })).toBeInTheDocument();
     expect(screen.getByText('LIMIT BREAK!')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '休憩に入る' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ブレイクをはじめる' })).toBeInTheDocument();
   });
 
-  it('休憩ボタンを押すと onClose が呼ばれる', async () => {
+  it('ブレイクボタンを押すと onClose が呼ばれる', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(<LimitBreakOverlay open onClose={onClose} />);
-    await user.click(screen.getByRole('button', { name: '休憩に入る' }));
+    await user.click(screen.getByRole('button', { name: 'ブレイクをはじめる' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -28,10 +28,10 @@ export default function LimitBreakOverlay({ open, onClose }: LimitBreakOverlayPr
       <Window style={{ width: '100%', maxWidth: 480 }}>
         <p style={{ margin: 0, fontSize: '2rem', textAlign: 'center' }}>LIMIT BREAK!</p>
         <Gauge variant="limit" value={100} max={100} label="LIMIT" full />
-        <p style={{ textAlign: 'center' }}>集中セッション完了！よく頑張った。</p>
+        <p style={{ textAlign: 'center' }}>フォーカスセッション クリア！よくがんばった。</p>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <Button size="lg" onClick={onClose}>
-            休憩に入る
+            ブレイクをはじめる
           </Button>
         </div>
       </Window>

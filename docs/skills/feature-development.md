@@ -73,4 +73,5 @@
 - Materia UI の Select はネイティブの popover で選択肢リストを描画する。jsdom では `showPopover()` が無く、リストは role 検索で拾えない。テストでは `document.querySelector('[role="listbox"][aria-label="..."]')` でリストボックスを絞り、`within` で選択肢をテキスト検索してクリックする
 - Materia UI のポップオーバーの終了アニメーションは `Element.getAnimations()` を呼ぶが、jsdom には実装が無い。`src/setupTests.ts` で空配列を返すスタブを用意している
 - Materia UI のコンポーネントはクリック時に効果音を鳴らすことがある。テストでは `SoundProvider` を `defaultEnabled={false}` で囲み、音を無効化する
+- Materia UI のピクセルフォントは漢字をカバーしない。表示ラベルには漢字を使わない（カタカナ・英語・ひらがなにする）。Select トリガーには `min-width: 190px` があるため、狭い列で使うときは `style={{ minWidth: 0, width: '100%' }}` で上書きし、グリッドは `repeat(auto-fit, minmax(200px, 1fr))` で狭い画面では1列に折りたたむ
 - E2E（Playwright）のセレクタは曖昧さを避ける。`getByRole` / `getByLabel` の名前指定は既定で部分一致（大文字小文字も区別しない）ため、対象が一意になるよう `exact: true` を付ける。同名のラベルやボタンがフォームと絞り込みなどに重複する場合は、ランドマークやグループ（radiogroup 等）の中にスコープしてから探す（reading-log の E2E で、セレクタの曖昧さによる CI 失敗が実際に発生した）

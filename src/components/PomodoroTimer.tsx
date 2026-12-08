@@ -33,7 +33,7 @@ function DurationSelect({
   onChange: (value: number) => void;
 }) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
       <span>{label}</span>
       <Select
         value={String(value)}
@@ -43,14 +43,14 @@ function DurationSelect({
           }
         }}
       >
-        <SelectTrigger aria-label={label}>
+        {/* Materia UI のトリガーは min-width: 190px のため、狭い列ではみ出す。幅100%・最小幅0で上書きする */}
+        <SelectTrigger aria-label={label} style={{ minWidth: 0, width: '100%' }}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option} value={String(option)}>
-              {option}
-              {unit}
+              {`${option}${unit ? ` ${unit}` : ''}`}
             </SelectItem>
           ))}
         </SelectContent>
@@ -92,7 +92,7 @@ export default function PomodoroTimer() {
         />
         <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
           <Button size="lg" onClick={running ? pause : start}>
-            {running ? '一時停止' : 'スタート'}
+            {running ? 'ポーズ' : 'スタート'}
           </Button>
           <Button onClick={reset}>リセット</Button>
           <Button variant="ghost" onClick={skip}>
@@ -105,42 +105,43 @@ export default function PomodoroTimer() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            // 狭い画面では1列に折りたたむ（2列固定だと Select がはみ出す）
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: 12,
           }}
         >
           <DurationSelect
-            label="集中時間"
+            label="フォーカス"
             value={settings.focusMinutes}
             options={FOCUS_OPTIONS}
-            unit="分"
+            unit="min"
             onChange={(v) => updateSettings({ focusMinutes: v })}
           />
           <DurationSelect
-            label="休憩時間"
+            label="ブレイク"
             value={settings.shortBreakMinutes}
             options={SHORT_BREAK_OPTIONS}
-            unit="分"
+            unit="min"
             onChange={(v) => updateSettings({ shortBreakMinutes: v })}
           />
           <DurationSelect
-            label="長い休憩時間"
+            label="ロングブレイク"
             value={settings.longBreakMinutes}
             options={LONG_BREAK_OPTIONS}
-            unit="分"
+            unit="min"
             onChange={(v) => updateSettings({ longBreakMinutes: v })}
           />
           <DurationSelect
-            label="長い休憩までの回数"
+            label="ロングブレイクまで"
             value={settings.sessionsBeforeLongBreak}
             options={CYCLE_OPTIONS}
-            unit="回"
+            unit=""
             onChange={(v) => updateSettings({ sessionsBeforeLongBreak: v })}
           />
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
           <Button variant="ghost" size="sm" onClick={() => setSoundEnabled(!soundEnabled)}>
-            {soundEnabled ? '効果音: オン' : '効果音: オフ'}
+            {soundEnabled ? 'サウンド: オン' : 'サウンド: オフ'}
           </Button>
         </div>
       </Window>

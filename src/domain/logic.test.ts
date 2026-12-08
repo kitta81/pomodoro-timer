@@ -60,16 +60,16 @@ describe('phaseDurationSeconds', () => {
 });
 
 describe('phaseLabel', () => {
-  it('集中は「集中」', () => {
-    expect(phaseLabel('focus')).toBe('集中');
+  it('フォーカスは「フォーカス」', () => {
+    expect(phaseLabel('focus')).toBe('フォーカス');
   });
 
-  it('休憩は「休憩」', () => {
-    expect(phaseLabel('shortBreak')).toBe('休憩');
+  it('ブレイクは「ブレイク」', () => {
+    expect(phaseLabel('shortBreak')).toBe('ブレイク');
   });
 
-  it('長い休憩は「長い休憩」', () => {
-    expect(phaseLabel('longBreak')).toBe('長い休憩');
+  it('ロングブレイクは「ロングブレイク」', () => {
+    expect(phaseLabel('longBreak')).toBe('ロングブレイク');
   });
 });
 

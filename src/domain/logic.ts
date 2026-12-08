@@ -15,15 +15,15 @@ export function phaseDurationSeconds(phase: Phase, settings: TimerSettings): num
   }
 }
 
-/** フェーズの表示名 */
+/** フェーズの表示名（漢字は使わない。ピクセルフォントの対象外で崩れるため） */
 export function phaseLabel(phase: Phase): string {
   switch (phase) {
     case 'focus':
-      return '集中';
+      return 'フォーカス';
     case 'shortBreak':
-      return '休憩';
+      return 'ブレイク';
     case 'longBreak':
-      return '長い休憩';
+      return 'ロングブレイク';
   }
 }
 
