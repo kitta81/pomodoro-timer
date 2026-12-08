@@ -1,6 +1,6 @@
 # スキル: リリース手順
 
-TODOアプリのリリース手順書。方針は [AGENTS.md](../../AGENTS.md) の「リリース方針」を参照。
+ポモドーロタイマーのリリース手順書。方針は [AGENTS.md](../../AGENTS.md) の「リリース方針」を参照。
 
 ## 仕組み
 
@@ -12,7 +12,7 @@ TODOアプリのリリース手順書。方針は [AGENTS.md](../../AGENTS.md) �
 
 ## リリースPRが出たら
 
-リリースPRのタイトルは `chore(main): release todo-app X.Y.Z` の形式。
+リリースPRのタイトルは `chore(main): release pomodoro-timer X.Y.Z` の形式。
 
 - [ ] 変更履歴（CHANGELOG の差分）が、実際にマージされた feat/fix と一致しているか確認する
 - [ ] バージョンの上がり方が妥当か確認する（feat があればマイナー、fix のみならパッチ）
@@ -21,7 +21,7 @@ TODOアプリのリリース手順書。方針は [AGENTS.md](../../AGENTS.md) �
 
 ## マージ後
 
-- [ ] GitHub Release が公開されたことを確認する（タグは `todo-app-vX.Y.Z` 形式、ドラフトでないこと）
+- [ ] GitHub Release が公開されたことを確認する（タグは `pomodoro-timer-vX.Y.Z` 形式、ドラフトでないこと）
 - [ ] GitHub Pages へのデプロイが成功し、本番サイトに反映されたことを確認する
 
 ## トラブルシューティング

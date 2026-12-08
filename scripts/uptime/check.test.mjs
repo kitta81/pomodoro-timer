@@ -14,11 +14,12 @@ const openIssueForTodoApp = {
 };
 
 describe('SITES', () => {
-  it('監視対象は公開サイト3つである', () => {
+  it('監視対象は公開サイト4つである', () => {
     expect(SITES).toEqual([
       { name: 'todo-app', url: 'https://kitta81.github.io/todo-app/' },
       { name: 'muse-showcase', url: 'https://kitta81.github.io/muse-showcase/' },
       { name: 'todo-dev-dashboard', url: 'https://kitta81.github.io/todo-dev-dashboard/' },
+      { name: 'pomodoro-timer', url: 'https://kitta81.github.io/pomodoro-timer/' },
     ]);
   });
 });

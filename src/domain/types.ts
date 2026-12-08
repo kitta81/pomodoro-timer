@@ -1,92 +1,44 @@
-export type Priority = 'high' | 'medium' | 'low';
+/** ポモドーロのフェーズ */
+export type Phase = 'focus' | 'shortBreak' | 'longBreak';
 
-export const PRIORITIES: { key: Priority; label: string }[] = [
-  { key: 'high', label: '高' },
-  { key: 'medium', label: '中' },
-  { key: 'low', label: '低' },
-];
+/** タイマーの動作状態 */
+export type TimerStatus = 'idle' | 'running' | 'paused';
 
-export const PRIORITY_COLORS: Record<Priority, string> = {
-  high: 'red',
-  medium: 'yellow',
-  low: 'blue',
+/** 時間設定（すべて分単位） */
+export interface TimerSettings {
+  focusMinutes: number;
+  shortBreakMinutes: number;
+  longBreakMinutes: number;
+  /** 長い休憩に入るまでの集中セッション数 */
+  sessionsBeforeLongBreak: number;
+}
+
+export const DEFAULT_SETTINGS: TimerSettings = {
+  focusMinutes: 25,
+  shortBreakMinutes: 5,
+  longBreakMinutes: 15,
+  sessionsBeforeLongBreak: 4,
 };
 
-export type Repeat = 'daily' | 'weekly' | 'monthly';
-
-export const REPEATS: { key: Repeat; label: string }[] = [
-  { key: 'daily', label: '毎日' },
-  { key: 'weekly', label: '毎週' },
-  { key: 'monthly', label: '毎月' },
-];
-
-export interface Subtask {
-  id: string;
-  text: string;
-  done: boolean;
+/** タイマーの状態（実行中の状態はセッション内のみで、永続化しない） */
+export interface PomodoroState {
+  phase: Phase;
+  status: TimerStatus;
+  remainingSeconds: number;
+  /** 現在のサイクル内で完了した集中セッション数（長い休憩でリセット） */
+  cycleFocusSessions: number;
+  /** 累計の集中セッション数 */
+  totalFocusSessions: number;
+  /** 累計の集中時間（秒） */
+  totalFocusSeconds: number;
+  /** 集中セッションが完了した直後（Limit Break 演出の表示フラグ） */
+  limitBreak: boolean;
 }
 
-export interface TaskList {
-  id: string;
-  name: string;
-}
-
-export const DEFAULT_LIST_ID = 'inbox';
-export const DEFAULT_LIST_NAME = 'デフォルト';
-
-export function defaultLists(): TaskList[] {
-  return [{ id: DEFAULT_LIST_ID, name: DEFAULT_LIST_NAME }];
-}
-
-export interface Task {
-  id: string;
-  text: string;
-  done: boolean;
-  due?: string;
-  priority?: Priority;
-  tags?: string[];
-  repeat?: Repeat;
-  subtasks?: Subtask[];
-  // 所属リスト。undefined はデフォルトリストを表す
-  listId?: string;
-  pinned?: boolean;
-}
-
-export type Filter = 'all' | 'active' | 'done';
-
-export type SortKey = 'manual' | 'due' | 'priority';
-
-export type Theme = 'light' | 'dark';
-
-export interface TaskStorage {
-  version: number;
-  tasks: Task[];
-  lists?: TaskList[];
-  // データ全体の最終更新日時（ISO 8601）。v5 で追加。クラウド同期の競合解決に使う
-  updatedAt?: string;
-}
-
-export interface StorageData {
-  tasks: Task[];
-  lists: TaskList[];
-  // 最終更新日時。旧形式や日時が記録されていないデータでは null（不明）
-  updatedAt: string | null;
-}
-
-export interface TagCount {
-  tag: string;
-  count: number;
-}
-
-export interface TaskStats {
-  total: number;
-  done: number;
-  active: number;
-  completionRate: number;
-  overdue: number;
-  dueToday: number;
-  dueTomorrow: number;
-  byPriority: Record<Priority, number>;
-  noPriority: number;
-  byTag: TagCount[];
+/** localStorage に保存する内容（スキーマ v1） */
+export interface PersistedPomodoro {
+  version: 1;
+  settings: TimerSettings;
+  totalFocusSessions: number;
+  totalFocusSeconds: number;
 }

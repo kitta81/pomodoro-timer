@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 
 // jsdom には matchMedia と ResizeObserver が実装されていないため、
-// Mantine が必要とする最小限のスタブを用意する（OS設定のテストは個別に上書きする）
+// 最小限のスタブを用意する
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (query: string): MediaQueryList =>
     ({
@@ -23,4 +23,10 @@ if (typeof window.ResizeObserver !== 'function') {
     disconnect(): void {}
   }
   window.ResizeObserver = ResizeObserverStub;
+}
+
+// jsdom の Element には getAnimations が無い。Materia UI の
+// ポップオーバーの終了アニメーションがこれを呼ぶため、空配列を返す
+if (typeof Element.prototype.getAnimations !== 'function') {
+  Element.prototype.getAnimations = () => [];
 }
