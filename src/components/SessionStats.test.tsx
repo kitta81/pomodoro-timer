@@ -4,21 +4,21 @@ import { describe, expect, it, vi } from 'vitest';
 import SessionStats, { formatTotalTime } from './SessionStats';
 
 describe('formatTotalTime', () => {
-  it('0秒は「0分」', () => {
-    expect(formatTotalTime(0)).toBe('0分');
+  it('0秒は「0min」', () => {
+    expect(formatTotalTime(0)).toBe('0min');
   });
 
-  it('90分は「1時間30分」', () => {
-    expect(formatTotalTime(90 * 60)).toBe('1時間30分');
+  it('90分は「1h 30min」', () => {
+    expect(formatTotalTime(90 * 60)).toBe('1h 30min');
   });
 
-  it('45分は「45分」', () => {
-    expect(formatTotalTime(45 * 60)).toBe('45分');
+  it('45分は「45min」', () => {
+    expect(formatTotalTime(45 * 60)).toBe('45min');
   });
 });
 
 describe('SessionStats', () => {
-  it('累計のセッション数と集中時間とサイクルを表示する', () => {
+  it('セッション数とフォーカス時間とサイクルを表示する', () => {
     render(
       <SessionStats
         totalFocusSessions={5}
@@ -28,8 +28,8 @@ describe('SessionStats', () => {
         onResetTotals={() => undefined}
       />,
     );
-    expect(screen.getByText('5回')).toBeInTheDocument();
-    expect(screen.getByText('1時間30分')).toBeInTheDocument();
+    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(screen.getByText('1h 30min')).toBeInTheDocument();
     expect(screen.getByText('1/4')).toBeInTheDocument();
   });
 
@@ -45,7 +45,7 @@ describe('SessionStats', () => {
         onResetTotals={onResetTotals}
       />,
     );
-    await user.click(screen.getByRole('button', { name: '累計をリセット' }));
+    await user.click(screen.getByRole('button', { name: 'トータルリセット' }));
     expect(onResetTotals).toHaveBeenCalledTimes(1);
   });
 });

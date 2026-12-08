@@ -25,7 +25,7 @@ export default function App() {
           <Window>
             <h1 style={{ margin: 0, fontSize: '1.5rem' }}>ポモドーロタイマー</h1>
             <p style={{ margin: '8px 0 0' }}>
-              FF7風の集中タイマー。ATBゲージがたまると Limit Break！
+              FF7スタイルのフォーカスタイマー。ATBゲージがたまると Limit Break！
             </p>
           </Window>
           <PomodoroTimer />

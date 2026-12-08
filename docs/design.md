@@ -55,6 +55,8 @@
 - Materia UI の Select はネイティブの popover で選択肢リストを描画する。jsdom では `showPopover()` が無く、リストは role 検索で拾えない。そのためテストでは `document.querySelector('[role="listbox"][aria-label="..."]')` でリストボックスを絞り、`within` で選択肢をテキスト検索してクリックする
 - Materia UI のポップオーバーの終了アニメーションは `Element.getAnimations()` を呼ぶが、jsdom には実装が無い。`src/setupTests.ts` で空配列を返すスタブを用意している
 - Materia UI のコンポーネントはクリック時に効果音を鳴らすことがある。テストでは `SoundProvider` を `defaultEnabled={false}` で囲み、音を無効化する
+- Materia UI のピクセルフォントは漢字をカバーしない。漢字はフォールバックフォントで幅広に描画され、スマホでレイアウトが崩れるため、表示ラベルには漢字を使わない（カタカナ・英語・ひらがなにする）。フッターの注記など小さなセリフ体の文言は対象外
+- Materia UI の Select トリガーには `min-width: 190px` がある。狭い列ではみ出すため、`DurationSelect` では `style={{ minWidth: 0, width: '100%' }}` で上書きする。設定グリッドは `repeat(auto-fit, minmax(200px, 1fr))` で、狭い画面では1列に折りたたむ
 - 以上の注意点は `docs/skills/feature-development.md` にも記録する
 
 ## 5. CI/CD とリリース
