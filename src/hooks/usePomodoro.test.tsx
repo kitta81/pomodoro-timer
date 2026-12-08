@@ -1,0 +1,131 @@
+import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SoundProvider } from '@bruceblay/materia-ui';
+import { STORAGE_KEY } from '../domain/storage';
+import { usePomodoro } from './usePomodoro';
+
+function wrapper({ children }: { children: ReactNode }) {
+  return <SoundProvider defaultEnabled={false}>{children}</SoundProvider>;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  window.localStorage.clear();
+  document.title = 'ポモドーロタイマー';
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('usePomodoro', () => {
+  it('初期状態は集中25分・停止中', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    expect(result.current.state.phase).toBe('focus');
+    expect(result.current.state.status).toBe('idle');
+    expect(result.current.state.remainingSeconds).toBe(25 * 60);
+    expect(result.current.duration).toBe(25 * 60);
+    expect(result.current.elapsed).toBe(0);
+  });
+
+  it('開始すると1秒ずつ減る', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(3000));
+    expect(result.current.state.remainingSeconds).toBe(25 * 60 - 3);
+    expect(result.current.elapsed).toBe(3);
+  });
+
+  it('一時停止すると減らなくなる', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(2000));
+    act(() => result.current.pause());
+    act(() => vi.advanceTimersByTime(5000));
+    expect(result.current.state.remainingSeconds).toBe(25 * 60 - 2);
+  });
+
+  it('集中が終わると休憩に移りLimit Breakになる', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    expect(result.current.state.phase).toBe('shortBreak');
+    expect(result.current.state.status).toBe('idle');
+    expect(result.current.state.limitBreak).toBe(true);
+    expect(result.current.state.totalFocusSessions).toBe(1);
+    expect(result.current.state.totalFocusSeconds).toBe(60);
+  });
+
+  it('Limit Breakを閉じられる', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    expect(result.current.state.limitBreak).toBe(true);
+    act(() => result.current.dismissLimitBreak());
+    expect(result.current.state.limitBreak).toBe(false);
+    expect(result.current.state.phase).toBe('shortBreak');
+  });
+
+  it('スキップしてもセッション数は増えない', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.start());
+    act(() => result.current.skip());
+    expect(result.current.state.phase).toBe('shortBreak');
+    expect(result.current.state.totalFocusSessions).toBe(0);
+    expect(result.current.state.limitBreak).toBe(false);
+  });
+
+  it('リセットすると満タンに戻る', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(5000));
+    act(() => result.current.reset());
+    expect(result.current.state.remainingSeconds).toBe(25 * 60);
+    expect(result.current.state.status).toBe('idle');
+  });
+
+  it('設定を変えると集中フェーズからやり直しになる', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 15 }));
+    expect(result.current.state.remainingSeconds).toBe(15 * 60);
+    expect(result.current.settings.focusMinutes).toBe(15);
+  });
+
+  it('タブのタイトルに残り時間とフェーズが出る', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    expect(document.title).toBe('25:00 集中 - ポモドーロタイマー');
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(1000));
+    expect(document.title).toBe('24:59 集中 - ポモドーロタイマー');
+  });
+
+  it('完了したセッションがlocalStorageに保存される', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    expect(raw).not.toBeNull();
+    const parsed = JSON.parse(raw as string) as {
+      totalFocusSessions: number;
+      totalFocusSeconds: number;
+    };
+    expect(parsed.totalFocusSessions).toBe(1);
+    expect(parsed.totalFocusSeconds).toBe(60);
+  });
+
+  it('累計をリセットできる', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    expect(result.current.state.totalFocusSessions).toBe(1);
+    act(() => result.current.resetTotals());
+    expect(result.current.state.totalFocusSessions).toBe(0);
+    expect(result.current.state.totalFocusSeconds).toBe(0);
+  });
+});
