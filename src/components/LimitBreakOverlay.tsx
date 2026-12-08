@@ -31,7 +31,7 @@ export default function LimitBreakOverlay({ open, onClose }: LimitBreakOverlayPr
         <p style={{ textAlign: 'center' }}>フォーカスセッション クリア！よくがんばった。</p>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <Button size="lg" onClick={onClose}>
-            ブレイクに入る
+            ブレイクをはじめる
           </Button>
         </div>
       </Window>

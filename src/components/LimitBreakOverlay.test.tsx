@@ -13,14 +13,14 @@ describe('LimitBreakOverlay', () => {
     render(<LimitBreakOverlay open onClose={() => undefined} />);
     expect(screen.getByRole('dialog', { name: 'Limit Break' })).toBeInTheDocument();
     expect(screen.getByText('LIMIT BREAK!')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'ブレイクに入る' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ブレイクをはじめる' })).toBeInTheDocument();
   });
 
   it('ブレイクボタンを押すと onClose が呼ばれる', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(<LimitBreakOverlay open onClose={onClose} />);
-    await user.click(screen.getByRole('button', { name: 'ブレイクに入る' }));
+    await user.click(screen.getByRole('button', { name: 'ブレイクをはじめる' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

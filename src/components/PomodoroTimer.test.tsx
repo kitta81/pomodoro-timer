@@ -88,7 +88,7 @@ describe('PomodoroTimer', () => {
     act(() => vi.advanceTimersByTime(15 * 60 * 1000));
     expect(screen.getByRole('dialog', { name: 'Limit Break' })).toBeInTheDocument();
     expect(screen.getByText('ブレイク', { selector: 'p' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'ブレイクに入る' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ブレイクをはじめる' }));
     expect(screen.queryByRole('dialog', { name: 'Limit Break' })).toBeNull();
     expect(screen.getByLabelText('残り時間')).toHaveTextContent('05:00');
   });
