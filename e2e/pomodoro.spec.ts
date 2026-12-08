@@ -22,7 +22,8 @@ test('スタートすると時間が減り、ポーズすると止まる', async
 
 test('スキップするとブレイクに移る', async ({ page }) => {
   await page.getByRole('button', { name: 'スキップ', exact: true }).click();
-  await expect(page.getByText('ブレイク', { exact: true })).toBeVisible();
+  // 「ブレイク」は設定ラベルにもあるため、フェーズ表示の段落に絞る
+  await expect(page.getByRole('paragraph').filter({ hasText: /^ブレイク$/ })).toBeVisible();
   await expect(page.getByLabel('残り時間')).toHaveText('05:00');
 });
 
