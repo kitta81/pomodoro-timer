@@ -139,7 +139,7 @@ describe('usePomodoro', () => {
       version: number;
       sound: { enabled: boolean; volume: number };
     };
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(3);
     expect(parsed.sound).toEqual({ enabled: false, volume: 30 });
   });
 
@@ -163,14 +163,49 @@ describe('usePomodoro', () => {
     expect(result.current.sound).toEqual({ enabled: false, volume: 20 });
   });
 
+  it('集中が終わると当日の履歴に記録される', () => {
+    vi.setSystemTime(new Date(2026, 11, 12, 9, 0));
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    expect(result.current.history).toEqual([
+      { date: '2026-12-12', sessions: 1, focusSeconds: 60 },
+    ]);
+  });
+
+  it('スキップでは履歴に記録されない', () => {
+    vi.setSystemTime(new Date(2026, 11, 12, 9, 0));
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.start());
+    act(() => result.current.skip());
+    expect(result.current.history).toEqual([]);
+  });
+
+  it('履歴がlocalStorageに保存され、再読み込み後も引き継がれる', () => {
+    vi.setSystemTime(new Date(2026, 11, 12, 9, 0));
+    const { result, unmount } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    expect(result.current.history).toHaveLength(1);
+    unmount();
+    const { result: reloaded } = renderHook(() => usePomodoro(), { wrapper });
+    expect(reloaded.current.history).toEqual([
+      { date: '2026-12-12', sessions: 1, focusSeconds: 60 },
+    ]);
+  });
+
   it('累計をリセットできる', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
     act(() => result.current.updateSettings({ focusMinutes: 1 }));
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(60 * 1000));
     expect(result.current.state.totalFocusSessions).toBe(1);
+    expect(result.current.history).toHaveLength(1);
     act(() => result.current.resetTotals());
     expect(result.current.state.totalFocusSessions).toBe(0);
     expect(result.current.state.totalFocusSeconds).toBe(0);
+    expect(result.current.history).toEqual([]);
   });
 });

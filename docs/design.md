@@ -14,11 +14,13 @@
 
 | ファイル                               | 主な要素                                                                                                                                                                     | 責務                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `src/domain/types.ts`                  | `Phase` / `TimerStatus` / `TimerSettings` / `SoundSettings` / `PomodoroState` / `PersistedPomodoro`                                                                                       | タイマーの状態と保存データの形の定義、既定の設定値                                            |
+| `src/domain/types.ts`                  | `Phase` / `TimerStatus` / `TimerSettings` / `SoundSettings` / `HistoryDay` / `PomodoroState` / `PersistedPomodoro`                                                                             | タイマーの状態と保存データの形の定義、既定の設定値                                            |
 | `src/domain/logic.ts`                  | `createTimer` / `tick` / `advancePhase` / `skipPhase` / `startTimer` / `pauseTimer` / `resetTimer` / `formatTime` / `phaseLabel` / `phaseDurationSeconds` / `elapsedSeconds` | タイマーの状態遷移と表示用の計算。すべて純粋関数                                              |
-| `src/domain/storage.ts`                | `loadPersisted` / `savePersisted` / `migrateV1`（内部）                                                                                                                                  | localStorage との読み書き、保存データの検証、v1 から v2 への移行。壊れたデータは既定値で読み込む |
-| `src/hooks/usePomodoro.ts`             | `usePomodoro`                                                                                                                                                                            | タイマーの状態管理。1秒ごとの進行、効果音の再生、タブタイトルの更新、設定と累計とサウンドの永続化を担う |
-| `src/components/PomodoroTimer.tsx`     | `PomodoroTimer` / `DurationSelect`                                                                                                                                                       | タイマー画面。残り時間、ATB ゲージ、操作ボタン、時間設定のドロップダウン、サウンドのオン・オフとボリュームスライダー |
+| `src/domain/history.ts`                | `toDateString` / `shortDateLabel` / `recordFocusSession` / `lastNDays` / `isValidHistory` / `HISTORY_RETENTION_DAYS` / `HISTORY_GRAPH_DAYS`                                                      | 日別のセッション履歴の記録と集計。すべて純粋関数                                               |
+| `src/domain/storage.ts`                | `loadPersisted` / `savePersisted` / `migrateV1` / `migrateV2`（内部）                                                                                                                             | localStorage との読み書き、保存データの検証、v1 / v2 から v3 への移行。壊れたデータは既定値で読み込む |
+| `src/hooks/usePomodoro.ts`             | `usePomodoro`                                                                                                                                                                            | タイマーの状態管理。1秒ごとの進行、効果音の再生、タブタイトルの更新、設定と累計とサウンドと履歴の永続化を担う |
+| `src/components/PomodoroTimer.tsx`     | `PomodoroTimer` / `DurationSelect`                                                                                                                                                       | タイマー画面。残り時間、ATB ゲージ、操作ボタン、時間設定のドロップダウン、サウンドのオン・オフとボリュームスライダー、統計と履歴グラフの組み立て |
+| `src/components/SessionHistoryChart.tsx` | `SessionHistoryChart`                                                                                                                                                                  | 過去7日分の集中セッション数の棒グラフ（Materia UI の Chart）                                   |
 | `src/components/LimitBreakOverlay.tsx` | `LimitBreakOverlay`                                                                                                                                                          | 集中セッション完了時の Limit Break 演出（オーバーレイ表示）                                   |
 | `src/components/SessionStats.tsx`      | `SessionStats` / `formatTotalTime`                                                                                                                                           | 累計の集中セッション数・集中時間・サイクルの表示と、累計リセットボタン                        |
 | `src/App.tsx`                          | `App` コンポーネント                                                                                                                                                         | 組み立て専用。`SoundProvider` で全体を囲み、ヘッダーと `PomodoroTimer` を並べる               |
@@ -34,15 +36,16 @@
 - 状態管理は React の `useState` のみで行う（外部の状態管理ライブラリは使わない）
 - タイマーの状態と操作は `src/hooks/usePomodoro.ts` に集約する。画面（App・コンポーネント）はフックが返す状態と操作関数だけを使う
 - 実行中のタイマー状態（残り時間・フェーズ・動作状態）はセッション内のみで、localStorage には保存しない。再読み込みすると「集中」フェーズから始まる
-- 設定と累計（集中セッション数・集中時間）とサウンド設定は localStorage に保存する。読み込みは起動時に一度だけ行い、変わるたびに `useEffect` で保存する
+- 設定と累計（集中セッション数・集中時間）とサウンド設定と履歴は localStorage に保存する。読み込みは起動時に一度だけ行い、変わるたびに `useEffect` で保存する
+- 集中セッションの完了は `usePomodoro` が検知し（Limit Break の表示と同じタイミング）、`recordFocusSession` で当日の履歴に記録する。スキップでは記録しない。トータルリセットでは累計と一緒に履歴も消す
 - サウンド設定の変更はタイマーをリセットしない。時間設定の変更だけがタイマーを「フォーカス」フェーズからやり直しにする（`usePomodoro` の `updateSettings` と `updateSound` で経路を分ける）
 - サウンド設定は `usePomodoro` が持ち、`updateSound` が `useSound()` の `setEnabled` / `setVolume` を直接呼んで SoundProvider へ反映する（`useEffect` による同期はしない）。`App` は起動時の初期値だけを `loadPersisted()` から `SoundProvider` に渡す（`defaultEnabled` と `volume` は初期値専用のため、実行中の変更はセッターで直接行う）
 - 保存処理は失敗しても例外を外へ出さない（容量超過などでもアプリを止めない）
 
 ### スキーマ移行の方式
 
-- 保存データにはバージョン番号を持たせ、現行は v2（`SCHEMA_VERSION = 2`）。v2 ではサウンド設定（オン・オフと音量 0〜100%）を追加した
-- 読み込みは `loadPersisted` に集約する。壊れた JSON・未知のバージョン・範囲外の設定値は既定値で読み込む（読み込めないデータがあってもタイマーは動く）。v1 のデータは `migrateV1` で v2 へ移行し、サウンド設定は既定値（オン・55%）を補う
+- 保存データにはバージョン番号を持たせ、現行は v3（`SCHEMA_VERSION = 3`）。v3 では日別のセッション履歴を追加した
+- 読み込みは `loadPersisted` に集約する。壊れた JSON・未知のバージョン・範囲外の設定値は既定値で読み込む（読み込めないデータがあってもタイマーは動く）。v1 のデータは `migrateV1` で、v2 のデータは `migrateV2` で v3 へ移行し、足りない項目は既定値を補う（v1 はサウンド設定と履歴、v2 は履歴）
 - 形式を変えるときの作法（バージョン引き上げ・移行テスト）は [AGENTS.md](../AGENTS.md) の「スキーマ変更の作法」に従う
 
 ## 4. テスト構成
@@ -59,6 +62,7 @@
 - Materia UI のコンポーネントはクリック時に効果音を鳴らすことがある。テストでは `SoundProvider` を `defaultEnabled={false}` で囲み、音を無効化する
 - Materia UI のピクセルフォントは漢字をカバーしない。漢字はフォールバックフォントで幅広に描画され、スマホでレイアウトが崩れるため、表示ラベルには漢字を使わない（カタカナ・英語・ひらがなにする）。フッターの注記など小さなセリフ体の文言は対象外
 - Materia UI の Slider はキーボードで操作でき、矢印キーで step 分だけ値が変わる。テストでは `getByRole('slider', { name: 'ボリューム' })` でつまみを拾い、`fireEvent.keyDown` で ArrowRight / ArrowLeft を送って値の変化を確認する
+- Materia UI の Chart は `role="img"`（aria-label はタイトル）で描画され、各バーは `role="meter"`（aria-label は日付ラベル、aria-valuenow は値）になる。テストでは `getByRole('img', { name: 'セッション' })` でグラフを拾い、`within` で絞って `getByRole('meter', { name: '12/6' })` のようにバーを確認する。日付ラベルはゼロ埋めなしの `M/D` 形式（`shortDateLabel`）のため、テストの名前指定もそれに合わせる。ATB ゲージも `meter` ロールのため、画面全体で `getByRole('meter')` を使うと複数ヒットする。ATB ゲージは名前 `'ATB'` で絞る
 - Materia UI の Select トリガーには `min-width: 190px` がある。狭い列ではみ出すため、`DurationSelect` では `style={{ minWidth: 0, width: '100%' }}` で上書きする。設定グリッドは `repeat(auto-fit, minmax(200px, 1fr))` で、狭い画面では1列に折りたたむ
 - 以上の注意点は `docs/skills/feature-development.md` にも記録する
 

@@ -5,20 +5,22 @@ import {
   type SoundSettings,
   type TimerSettings,
 } from './types';
+import { isValidHistory } from './history';
 
-export type { PersistedPomodoro, SoundSettings } from './types';
+export type { HistoryDay, PersistedPomodoro, SoundSettings } from './types';
 export { DEFAULT_SOUND } from './types';
 
 /** localStorage のキー */
 export const STORAGE_KEY = 'pomodoro-timer-state';
 
 /** 保存データのスキーマバージョン */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const DEFAULT_PERSISTED: PersistedPomodoro = {
-  version: 2,
+  version: 3,
   settings: DEFAULT_SETTINGS,
   sound: DEFAULT_SOUND,
+  history: [],
   totalFocusSessions: 0,
   totalFocusSeconds: 0,
 };
@@ -56,12 +58,25 @@ function validCount(value: unknown): number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
-/** v1 の保存データを v2 へ移行する。サウンド設定は既定値を補う */
+/** v1 の保存データを v3 へ移行する。サウンド設定と履歴は既定値を補う */
 function migrateV1(data: Record<string, unknown>): PersistedPomodoro {
   return {
-    version: 2,
+    version: 3,
     settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
     sound: DEFAULT_SOUND,
+    history: [],
+    totalFocusSessions: validCount(data['totalFocusSessions']),
+    totalFocusSeconds: validCount(data['totalFocusSeconds']),
+  };
+}
+
+/** v2 の保存データを v3 へ移行する。履歴は既定値を補う */
+function migrateV2(data: Record<string, unknown>): PersistedPomodoro {
+  return {
+    version: 3,
+    settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
+    sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
+    history: [],
     totalFocusSessions: validCount(data['totalFocusSessions']),
     totalFocusSeconds: validCount(data['totalFocusSeconds']),
   };
@@ -82,13 +97,17 @@ export function loadPersisted(): PersistedPomodoro {
     if (data['version'] === 1) {
       return migrateV1(data);
     }
+    if (data['version'] === 2) {
+      return migrateV2(data);
+    }
     if (data['version'] !== SCHEMA_VERSION) {
       return DEFAULT_PERSISTED;
     }
     return {
-      version: 2,
+      version: 3,
       settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
       sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
+      history: isValidHistory(data['history']) ? data['history'] : [],
       totalFocusSessions: validCount(data['totalFocusSessions']),
       totalFocusSeconds: validCount(data['totalFocusSeconds']),
     };
