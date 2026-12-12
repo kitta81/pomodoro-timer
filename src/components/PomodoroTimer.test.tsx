@@ -37,7 +37,7 @@ describe('PomodoroTimer', () => {
     render(<PomodoroTimer />, { wrapper });
     expect(screen.getByText('フォーカス', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByLabelText('残り時間')).toHaveTextContent('25:00');
-    expect(screen.getByRole('meter')).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'ATB' })).toBeInTheDocument();
   });
 
   it('スタートすると時間が減り、ポーズすると止まる', () => {

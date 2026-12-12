@@ -53,13 +53,10 @@ export function usePomodoro() {
     const prev = previousRef.current;
     if (state.limitBreak && !prev.limitBreak) {
       play('save');
-      setHistoryState((prevHistory) =>
-        recordFocusSession(
-          prevHistory,
-          toDateString(new Date()),
-          phaseDurationSeconds('focus', settingsRef.current),
-        ),
-      );
+      // 日付と時間は updater の外で確定させる（updater は純粋に保つ）
+      const today = toDateString(new Date());
+      const duration = phaseDurationSeconds('focus', settingsRef.current);
+      setHistoryState((prevHistory) => recordFocusSession(prevHistory, today, duration));
     } else if (prev.phase !== 'focus' && state.phase === 'focus' && prev.status === 'running') {
       play('toast');
     }
