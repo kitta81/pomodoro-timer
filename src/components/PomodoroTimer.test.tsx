@@ -93,6 +93,13 @@ describe('PomodoroTimer', () => {
     expect(screen.getByLabelText('残り時間')).toHaveTextContent('05:00');
   });
 
+  it('セッション履歴のグラフが表示される', () => {
+    render(<PomodoroTimer />, { wrapper });
+    const chart = screen.getByRole('img', { name: 'セッション' });
+    expect(chart).toBeInTheDocument();
+    expect(within(chart).getAllByRole('meter')).toHaveLength(7);
+  });
+
   it('サウンドのオン・オフを切り替えられる', () => {
     render(<PomodoroTimer />, { wrapper });
     const button = screen.getByRole('button', { name: 'サウンド: オン' });
