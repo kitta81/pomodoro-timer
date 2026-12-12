@@ -95,7 +95,40 @@ describe('PomodoroTimer', () => {
 
   it('サウンドのオン・オフを切り替えられる', () => {
     render(<PomodoroTimer />, { wrapper });
-    fireEvent.click(screen.getByRole('button', { name: 'サウンド: オフ' }));
     expect(screen.getByRole('button', { name: 'サウンド: オン' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'サウンド: オン' }));
+    expect(screen.getByRole('button', { name: 'サウンド: オフ' })).toBeInTheDocument();
+  });
+
+  it('ボリュームスライダーで音量を変えられる', () => {
+    render(<PomodoroTimer />, { wrapper });
+    const slider = screen.getByRole('slider', { name: 'ボリューム' });
+    expect(screen.getByText('55%')).toBeInTheDocument();
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    expect(screen.getByText('60%')).toBeInTheDocument();
+    fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+    expect(screen.getByText('55%')).toBeInTheDocument();
+  });
+
+  it('ボリュームを変えてもタイマーはリセットされない', () => {
+    render(<PomodoroTimer />, { wrapper });
+    fireEvent.click(screen.getByRole('button', { name: 'スタート' }));
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByLabelText('残り時間')).toHaveTextContent('24:57');
+    const slider = screen.getByRole('slider', { name: 'ボリューム' });
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    expect(screen.getByLabelText('残り時間')).toHaveTextContent('24:57');
+  });
+
+  it('サウンド設定が保存され、再表示しても引き継がれる', () => {
+    const { unmount } = render(<PomodoroTimer />, { wrapper });
+    fireEvent.click(screen.getByRole('button', { name: 'サウンド: オン' }));
+    const slider = screen.getByRole('slider', { name: 'ボリューム' });
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    unmount();
+    render(<PomodoroTimer />, { wrapper });
+    expect(screen.getByRole('button', { name: 'サウンド: オフ' })).toBeInTheDocument();
+    expect(screen.getByText('65%')).toBeInTheDocument();
   });
 });

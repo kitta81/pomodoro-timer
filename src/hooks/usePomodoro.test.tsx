@@ -118,6 +118,51 @@ describe('usePomodoro', () => {
     expect(parsed.totalFocusSeconds).toBe(60);
   });
 
+  it('サウンド設定を変えてもタイマーはリセットされない', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(5000));
+    expect(result.current.state.remainingSeconds).toBe(25 * 60 - 5);
+    act(() => result.current.updateSound({ volume: 80 }));
+    expect(result.current.sound.volume).toBe(80);
+    expect(result.current.state.remainingSeconds).toBe(25 * 60 - 5);
+    expect(result.current.state.status).toBe('running');
+    expect(result.current.state.phase).toBe('focus');
+  });
+
+  it('サウンド設定がlocalStorageに保存される', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSound({ enabled: false, volume: 30 }));
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    expect(raw).not.toBeNull();
+    const parsed = JSON.parse(raw as string) as {
+      version: number;
+      sound: { enabled: boolean; volume: number };
+    };
+    expect(parsed.version).toBe(2);
+    expect(parsed.sound).toEqual({ enabled: false, volume: 30 });
+  });
+
+  it('保存されたサウンド設定で初期化される', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 2,
+        settings: {
+          focusMinutes: 25,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          sessionsBeforeLongBreak: 4,
+        },
+        sound: { enabled: false, volume: 20 },
+        totalFocusSessions: 0,
+        totalFocusSeconds: 0,
+      }),
+    );
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    expect(result.current.sound).toEqual({ enabled: false, volume: 20 });
+  });
+
   it('累計をリセットできる', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
     act(() => result.current.updateSettings({ focusMinutes: 1 }));
