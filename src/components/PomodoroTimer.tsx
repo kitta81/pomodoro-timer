@@ -6,9 +6,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Slider,
   useSound,
   Window,
 } from '@bruceblay/materia-ui';
+import { useEffect } from 'react';
 import { formatTime, phaseLabel } from '../domain/logic';
 import { usePomodoro } from '../hooks/usePomodoro';
 import LimitBreakOverlay from './LimitBreakOverlay';
@@ -63,6 +65,7 @@ export default function PomodoroTimer() {
   const {
     state,
     settings,
+    sound,
     elapsed,
     duration,
     start,
@@ -71,10 +74,17 @@ export default function PomodoroTimer() {
     skip,
     dismissLimitBreak,
     updateSettings,
+    updateSound,
     resetTotals,
   } = usePomodoro();
-  const { enabled: soundEnabled, setEnabled: setSoundEnabled } = useSound();
+  const { setEnabled: setSoundEnabled, setVolume: setSoundVolume } = useSound();
   const running = state.status === 'running';
+
+  // 保存されたサウンド設定を SoundProvider へ反映する
+  useEffect(() => {
+    setSoundEnabled(sound.enabled);
+    setSoundVolume(sound.volume / 100);
+  }, [sound.enabled, sound.volume, setSoundEnabled, setSoundVolume]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -139,10 +149,33 @@ export default function PomodoroTimer() {
             onChange={(v) => updateSettings({ sessionsBeforeLongBreak: v })}
           />
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-          <Button variant="ghost" size="sm" onClick={() => setSoundEnabled(!soundEnabled)}>
-            {soundEnabled ? 'サウンド: オン' : 'サウンド: オフ'}
-          </Button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+          <div
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          >
+            <span>サウンド</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => updateSound({ enabled: !sound.enabled })}
+            >
+              {sound.enabled ? 'サウンド: オン' : 'サウンド: オフ'}
+            </Button>
+          </div>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+            <span style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>ボリューム</span>
+              <span>{`${sound.volume}%`}</span>
+            </span>
+            <Slider
+              value={sound.volume}
+              min={0}
+              max={100}
+              step={5}
+              aria-label="ボリューム"
+              onValueChange={(v) => updateSound({ volume: v })}
+            />
+          </label>
         </div>
       </Window>
 
