@@ -6,7 +6,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  useSound,
+  Slider,
   Window,
 } from '@bruceblay/materia-ui';
 import { formatTime, phaseLabel } from '../domain/logic';
@@ -63,6 +63,7 @@ export default function PomodoroTimer() {
   const {
     state,
     settings,
+    sound,
     elapsed,
     duration,
     start,
@@ -71,9 +72,9 @@ export default function PomodoroTimer() {
     skip,
     dismissLimitBreak,
     updateSettings,
+    updateSound,
     resetTotals,
   } = usePomodoro();
-  const { enabled: soundEnabled, setEnabled: setSoundEnabled } = useSound();
   const running = state.status === 'running';
 
   return (
@@ -139,10 +140,34 @@ export default function PomodoroTimer() {
             onChange={(v) => updateSettings({ sessionsBeforeLongBreak: v })}
           />
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-          <Button variant="ghost" size="sm" onClick={() => setSoundEnabled(!soundEnabled)}>
-            {soundEnabled ? 'サウンド: オン' : 'サウンド: オフ'}
-          </Button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+          <div
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          >
+            <span>サウンド</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={sound.enabled}
+              onClick={() => updateSound({ enabled: !sound.enabled })}
+            >
+              {sound.enabled ? 'サウンド: オン' : 'サウンド: オフ'}
+            </Button>
+          </div>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+            <span style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>ボリューム</span>
+              <span>{`${sound.volume}%`}</span>
+            </span>
+            <Slider
+              value={sound.volume}
+              min={0}
+              max={100}
+              step={5}
+              aria-label="ボリューム"
+              onValueChange={(v) => updateSound({ volume: v })}
+            />
+          </label>
         </div>
       </Window>
 

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_PERSISTED,
+  DEFAULT_SOUND,
   loadPersisted,
   savePersisted,
   STORAGE_KEY,
@@ -8,13 +9,25 @@ import {
 } from './storage';
 
 const saved: PersistedPomodoro = {
-  version: 1,
+  version: 2,
   settings: {
     focusMinutes: 30,
     shortBreakMinutes: 10,
     longBreakMinutes: 20,
     sessionsBeforeLongBreak: 3,
   },
+  sound: {
+    enabled: false,
+    volume: 80,
+  },
+  totalFocusSessions: 5,
+  totalFocusSeconds: 9000,
+};
+
+/** スキーマ v1 の保存データ（サウンド設定なし） */
+const savedV1 = {
+  version: 1,
+  settings: saved.settings,
   totalFocusSessions: 5,
   totalFocusSeconds: 9000,
 };
@@ -59,6 +72,29 @@ describe('savePersisted / loadPersisted', () => {
   it('累計が負の数のときは0にする', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, totalFocusSessions: -1 }));
     expect(loadPersisted().totalFocusSessions).toBe(0);
+  });
+
+  it('v1の保存データはサウンド設定を既定値で補ってv2へ移行する', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV1));
+    const loaded = loadPersisted();
+    expect(loaded.version).toBe(2);
+    expect(loaded.settings).toEqual(saved.settings);
+    expect(loaded.totalFocusSessions).toBe(5);
+    expect(loaded.totalFocusSeconds).toBe(9000);
+    expect(loaded.sound).toEqual(DEFAULT_SOUND);
+  });
+
+  it('v2のサウンド設定が範囲外のときは既定のサウンド設定を返す', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...saved,
+        sound: { enabled: true, volume: 150 },
+      }),
+    );
+    const loaded = loadPersisted();
+    expect(loaded.sound).toEqual(DEFAULT_SOUND);
+    expect(loaded.totalFocusSessions).toBe(5);
   });
 
   it('localStorageが使えないときも例外を投げず既定値を返す', () => {

@@ -12,8 +12,8 @@ import {
   startTimer,
   tick,
 } from '../domain/logic';
-import { loadPersisted, savePersisted } from '../domain/storage';
-import type { PomodoroState, TimerSettings } from '../domain/types';
+import { loadPersisted, savePersisted, SCHEMA_VERSION } from '../domain/storage';
+import type { PomodoroState, SoundSettings, TimerSettings } from '../domain/types';
 
 const BASE_TITLE = 'ポモドーロタイマー';
 
@@ -21,13 +21,14 @@ const BASE_TITLE = 'ポモドーロタイマー';
 export function usePomodoro() {
   const [persisted] = useState(loadPersisted);
   const [settings, setSettingsState] = useState<TimerSettings>(persisted.settings);
+  const [sound, setSoundState] = useState<SoundSettings>(persisted.sound);
   const [state, setState] = useState<PomodoroState>(() =>
     createTimer(persisted.settings, {
       totalFocusSessions: persisted.totalFocusSessions,
       totalFocusSeconds: persisted.totalFocusSeconds,
     }),
   );
-  const { play } = useSound();
+  const { play, setEnabled, setVolume } = useSound();
   const settingsRef = useRef(settings);
   useEffect(() => {
     settingsRef.current = settings;
@@ -64,15 +65,16 @@ export function usePomodoro() {
     };
   }, [state.remainingSeconds, state.phase]);
 
-  // 設定と累計を保存する
+  // 設定と累計とサウンドを保存する
   useEffect(() => {
     savePersisted({
-      version: 1,
+      version: SCHEMA_VERSION,
       settings,
+      sound,
       totalFocusSessions: state.totalFocusSessions,
       totalFocusSeconds: state.totalFocusSeconds,
     });
-  }, [settings, state.totalFocusSessions, state.totalFocusSeconds]);
+  }, [settings, sound, state.totalFocusSessions, state.totalFocusSeconds]);
 
   const start = () => setState((prev) => startTimer(prev));
   const pause = () => setState((prev) => pauseTimer(prev));
@@ -91,6 +93,17 @@ export function usePomodoro() {
     );
   };
 
+  // サウンド設定の変更はタイマーをリセットしない
+  const updateSound = (next: Partial<SoundSettings>) => {
+    if (next.enabled !== undefined) {
+      setEnabled(next.enabled);
+    }
+    if (next.volume !== undefined) {
+      setVolume(next.volume / 100);
+    }
+    setSoundState((prev) => ({ ...prev, ...next }));
+  };
+
   const resetTotals = () =>
     setState((prev) => ({
       ...prev,
@@ -101,6 +114,7 @@ export function usePomodoro() {
   return {
     state,
     settings,
+    sound,
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
     start,
@@ -109,6 +123,7 @@ export function usePomodoro() {
     skip,
     dismissLimitBreak,
     updateSettings,
+    updateSound,
     resetTotals,
   };
 }

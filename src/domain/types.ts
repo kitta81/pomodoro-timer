@@ -20,6 +20,19 @@ export const DEFAULT_SETTINGS: TimerSettings = {
   sessionsBeforeLongBreak: 4,
 };
 
+/** サウンド設定 */
+export interface SoundSettings {
+  /** 効果音のオン・オフ */
+  enabled: boolean;
+  /** 音量（0〜100%） */
+  volume: number;
+}
+
+export const DEFAULT_SOUND: SoundSettings = {
+  enabled: true,
+  volume: 55,
+};
+
 /** タイマーの状態（実行中の状態はセッション内のみで、永続化しない） */
 export interface PomodoroState {
   phase: Phase;
@@ -35,10 +48,11 @@ export interface PomodoroState {
   limitBreak: boolean;
 }
 
-/** localStorage に保存する内容（スキーマ v1） */
+/** localStorage に保存する内容（スキーマ v2） */
 export interface PersistedPomodoro {
-  version: 1;
+  version: 2;
   settings: TimerSettings;
+  sound: SoundSettings;
   totalFocusSessions: number;
   totalFocusSeconds: number;
 }
