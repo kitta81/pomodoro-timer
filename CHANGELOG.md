@@ -1,1 +1,19 @@
 # Changelog
+
+## [0.2.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.1.0...pomodoro-timer-v0.2.0) (2026-12-12)
+
+
+### 新機能
+
+* FF7風ポモドーロタイマーの初期実装（Materia UI） ([489115a](https://github.com/kitta81/pomodoro-timer/commit/489115a11b59e8b17fa472d70593d215a7b0956b))
+* Materia UIでFF7風のタイマー画面を実装 ([f839b6e](https://github.com/kitta81/pomodoro-timer/commit/f839b6e3ffbed575d32d746fd776bfb7edec7e8c))
+* タイマーのドメインロジックと永続化を実装 ([d152590](https://github.com/kitta81/pomodoro-timer/commit/d1525905791273a391e27e09665edc283ab3181e))
+* ポモドーロタイマーの状態管理フックを実装 ([e65db98](https://github.com/kitta81/pomodoro-timer/commit/e65db98e8517dec830d8d65c2ba8d2ac2f2dd14e))
+* 音量設定を追加する ([#8](https://github.com/kitta81/pomodoro-timer/issues/8)) ([6240a99](https://github.com/kitta81/pomodoro-timer/commit/6240a995d44d3e368e9f86cd2abfbbe739946471))
+
+
+### 修正
+
+* スマホで漢字ラベルがはみ出すレイアウト崩れを直す ([#5](https://github.com/kitta81/pomodoro-timer/issues/5)) ([77a6c9a](https://github.com/kitta81/pomodoro-timer/commit/77a6c9a05837e77085bd573ce0651cf8dfe3e104))
+
+## Changelog
