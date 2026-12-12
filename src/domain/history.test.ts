@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   HISTORY_RETENTION_DAYS,
   isValidHistory,
+  lastNDays,
   recordFocusSession,
+  shortDateLabel,
   toDateString,
   todayFocusSeconds,
+  type HistoryDay,
 } from './history';
 
 describe('toDateString', () => {
@@ -14,6 +17,13 @@ describe('toDateString', () => {
 
   it('月日をゼロ埋めする', () => {
     expect(toDateString(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+});
+
+describe('shortDateLabel', () => {
+  it('YYYY-MM-DD を M/D にする', () => {
+    expect(shortDateLabel('2026-12-12')).toBe('12/12');
+    expect(shortDateLabel('2026-01-05')).toBe('1/5');
   });
 });
 
@@ -58,6 +68,41 @@ describe('recordFocusSession', () => {
     const history = [{ date: '2026-12-13', sessions: 1, focusSeconds: 1500 }];
     recordFocusSession(history, date, 1500);
     expect(history).toEqual([{ date: '2026-12-13', sessions: 1, focusSeconds: 1500 }]);
+  });
+
+  it('違う日は新しい記録を追加し、日付順に並べる', () => {
+    const history: HistoryDay[] = [{ date: '2026-12-12', sessions: 1, focusSeconds: 1500 }];
+    expect(recordFocusSession(history, new Date(2026, 11, 10, 10, 0), 1500)).toEqual([
+      { date: '2026-12-10', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500 },
+    ]);
+  });
+});
+
+describe('lastNDays', () => {
+  it('直近N日分を返し、記録の無い日は0で埋める', () => {
+    const history: HistoryDay[] = [
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500 },
+    ];
+    expect(lastNDays(history, 7, '2026-12-12')).toEqual([
+      { date: '2026-12-06', sessions: 0, focusSeconds: 0 },
+      { date: '2026-12-07', sessions: 0, focusSeconds: 0 },
+      { date: '2026-12-08', sessions: 0, focusSeconds: 0 },
+      { date: '2026-12-09', sessions: 0, focusSeconds: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-11', sessions: 0, focusSeconds: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500 },
+    ]);
+  });
+
+  it('履歴が空でもN日分の0を返す', () => {
+    expect(lastNDays([], 7, '2026-12-12')).toHaveLength(7);
+    expect(lastNDays([], 7, '2026-12-12')[6]).toEqual({
+      date: '2026-12-12',
+      sessions: 0,
+      focusSeconds: 0,
+    });
   });
 });
 
