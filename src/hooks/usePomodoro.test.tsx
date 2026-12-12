@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SoundProvider } from '@bruceblay/materia-ui';
+import { toDateString } from '../domain/history';
 import { STORAGE_KEY } from '../domain/storage';
 import { usePomodoro } from './usePomodoro';
 
@@ -139,7 +140,7 @@ describe('usePomodoro', () => {
       version: number;
       sound: { enabled: boolean; volume: number };
     };
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(3);
     expect(parsed.sound).toEqual({ enabled: false, volume: 30 });
   });
 
@@ -172,5 +173,60 @@ describe('usePomodoro', () => {
     act(() => result.current.resetTotals());
     expect(result.current.state.totalFocusSessions).toBe(0);
     expect(result.current.state.totalFocusSeconds).toBe(0);
+  });
+
+  it('集中が終わると当日の履歴に記録される', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    const today = toDateString(new Date());
+    expect(result.current.todayFocusSeconds).toBe(60);
+    expect(result.current.history).toEqual([{ date: today, sessions: 1, focusSeconds: 60 }]);
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed = JSON.parse(raw as string) as {
+      history: { date: string; sessions: number; focusSeconds: number }[];
+    };
+    expect(parsed.history).toEqual([{ date: today, sessions: 1, focusSeconds: 60 }]);
+  });
+
+  it('スキップしても当日の履歴には記録されない', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.start());
+    act(() => result.current.skip());
+    expect(result.current.todayFocusSeconds).toBe(0);
+    expect(result.current.history).toEqual([]);
+  });
+
+  it('累計のリセットで当日の履歴も消える', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    expect(result.current.todayFocusSeconds).toBe(60);
+    act(() => result.current.resetTotals());
+    expect(result.current.todayFocusSeconds).toBe(0);
+    expect(result.current.history).toEqual([]);
+  });
+
+  it('保存された当日の履歴で今日の合計が表示される', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 3,
+        settings: {
+          focusMinutes: 25,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          sessionsBeforeLongBreak: 4,
+        },
+        sound: { enabled: true, volume: 55 },
+        history: [{ date: toDateString(new Date()), sessions: 2, focusSeconds: 3000 }],
+        totalFocusSessions: 2,
+        totalFocusSeconds: 3000,
+      }),
+    );
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    expect(result.current.todayFocusSeconds).toBe(3000);
   });
 });
