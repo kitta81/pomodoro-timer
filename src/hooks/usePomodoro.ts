@@ -53,9 +53,9 @@ export function usePomodoro() {
     const prev = previousRef.current;
     if (state.limitBreak && !prev.limitBreak) {
       play('save');
-      setHistory((prevHistory) =>
-        recordFocusSession(prevHistory, new Date(), phaseDurationSeconds('focus', settingsRef.current)),
-      );
+      const now = new Date();
+      const duration = phaseDurationSeconds('focus', settingsRef.current);
+      setHistory((prevHistory) => recordFocusSession(prevHistory, now, duration));
     } else if (prev.phase !== 'focus' && state.phase === 'focus' && prev.status === 'running') {
       play('toast');
     }
