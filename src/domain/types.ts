@@ -48,11 +48,19 @@ export interface PomodoroState {
   limitBreak: boolean;
 }
 
-/** localStorage に保存する内容（スキーマ v2） */
+/** 1日分の集中セッション記録（日付はローカルの YYYY-MM-DD） */
+export interface HistoryDay {
+  date: string;
+  sessions: number;
+  focusSeconds: number;
+}
+
+/** localStorage に保存する内容（スキーマ v3） */
 export interface PersistedPomodoro {
-  version: 2;
+  version: 3;
   settings: TimerSettings;
   sound: SoundSettings;
+  history: HistoryDay[];
   totalFocusSessions: number;
   totalFocusSeconds: number;
 }

@@ -12,6 +12,7 @@ import {
 import { formatTime, phaseLabel } from '../domain/logic';
 import { usePomodoro } from '../hooks/usePomodoro';
 import LimitBreakOverlay from './LimitBreakOverlay';
+import SessionHistoryChart from './SessionHistoryChart';
 import SessionStats from './SessionStats';
 
 const FOCUS_OPTIONS = [15, 25, 30, 45, 50, 60];
@@ -64,6 +65,7 @@ export default function PomodoroTimer() {
     state,
     settings,
     sound,
+    history,
     elapsed,
     duration,
     start,
@@ -178,6 +180,8 @@ export default function PomodoroTimer() {
         sessionsBeforeLongBreak={settings.sessionsBeforeLongBreak}
         onResetTotals={resetTotals}
       />
+
+      <SessionHistoryChart history={history} />
 
       <LimitBreakOverlay open={state.limitBreak} onClose={dismissLimitBreak} />
     </div>
