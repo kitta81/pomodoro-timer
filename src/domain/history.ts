@@ -19,7 +19,8 @@ export function toDateString(date: Date): string {
 /** 日付文字列に日数を加える（YYYY-MM-DD のまま返す） */
 function addDays(dateString: string, days: number): string {
   const [year, month, day] = dateString.split('-').map(Number);
-  return toDateString(new Date(year, month - 1, day + days));
+  // 正午で生成する。00:00 だと夏時間の移行日などに日付がずれることがあるため
+  return toDateString(new Date(year, month - 1, day + days, 12));
 }
 
 /** YYYY-MM-DD を M/D の表示用ラベルにする（漢字は使わない） */

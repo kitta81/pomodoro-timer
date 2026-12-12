@@ -34,6 +34,7 @@ test('フォーカス時間を変えると残り時間が変わる', async ({ pa
 });
 
 test('セッション履歴のグラフが表示される', async ({ page }) => {
-  await expect(page.getByRole('img', { name: 'セッション' })).toBeVisible();
-  await expect(page.getByRole('meter').first()).toBeVisible();
+  const chart = page.getByRole('img', { name: 'セッション' });
+  await expect(chart).toBeVisible();
+  await expect(chart.getByRole('meter').first()).toBeVisible();
 });
