@@ -7,10 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
   Slider,
-  useSound,
   Window,
 } from '@bruceblay/materia-ui';
-import { useEffect } from 'react';
 import { formatTime, phaseLabel } from '../domain/logic';
 import { usePomodoro } from '../hooks/usePomodoro';
 import LimitBreakOverlay from './LimitBreakOverlay';
@@ -77,14 +75,7 @@ export default function PomodoroTimer() {
     updateSound,
     resetTotals,
   } = usePomodoro();
-  const { setEnabled: setSoundEnabled, setVolume: setSoundVolume } = useSound();
   const running = state.status === 'running';
-
-  // 保存されたサウンド設定を SoundProvider へ反映する
-  useEffect(() => {
-    setSoundEnabled(sound.enabled);
-    setSoundVolume(sound.volume / 100);
-  }, [sound.enabled, sound.volume, setSoundEnabled, setSoundVolume]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -157,6 +148,7 @@ export default function PomodoroTimer() {
             <Button
               variant="ghost"
               size="sm"
+              aria-pressed={sound.enabled}
               onClick={() => updateSound({ enabled: !sound.enabled })}
             >
               {sound.enabled ? 'サウンド: オン' : 'サウンド: オフ'}

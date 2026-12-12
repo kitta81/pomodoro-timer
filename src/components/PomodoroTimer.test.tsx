@@ -95,9 +95,13 @@ describe('PomodoroTimer', () => {
 
   it('サウンドのオン・オフを切り替えられる', () => {
     render(<PomodoroTimer />, { wrapper });
-    expect(screen.getByRole('button', { name: 'サウンド: オン' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'サウンド: オン' }));
-    expect(screen.getByRole('button', { name: 'サウンド: オフ' })).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'サウンド: オン' });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(button);
+    expect(screen.getByRole('button', { name: 'サウンド: オフ' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 
   it('ボリュームスライダーで音量を変えられる', () => {

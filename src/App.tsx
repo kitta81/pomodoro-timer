@@ -1,15 +1,16 @@
+import { useState } from 'react';
 import { SoundProvider, Window } from '@bruceblay/materia-ui';
 import PomodoroTimer from './components/PomodoroTimer';
 import { loadPersisted } from './domain/storage';
 
-/** 起動時の SoundProvider の初期値（保存されたサウンド設定） */
-const INITIAL_SOUND = loadPersisted().sound;
-
 export default function App() {
+  // 起動時の SoundProvider の初期値（保存されたサウンド設定）
+  const [initialSound] = useState(() => loadPersisted().sound);
+
   return (
     <SoundProvider
-      defaultEnabled={INITIAL_SOUND.enabled}
-      volume={INITIAL_SOUND.volume / 100}
+      defaultEnabled={initialSound.enabled}
+      volume={initialSound.volume / 100}
     >
       <div
         style={{

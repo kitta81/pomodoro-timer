@@ -36,14 +36,13 @@
 - 実行中のタイマー状態（残り時間・フェーズ・動作状態）はセッション内のみで、localStorage には保存しない。再読み込みすると「集中」フェーズから始まる
 - 設定と累計（集中セッション数・集中時間）とサウンド設定は localStorage に保存する。読み込みは起動時に一度だけ行い、変わるたびに `useEffect` で保存する
 - サウンド設定の変更はタイマーをリセットしない。時間設定の変更だけがタイマーを「フォーカス」フェーズからやり直しにする（`usePomodoro` の `updateSettings` と `updateSound` で経路を分ける）
-- サウンド設定は `usePomodoro` が持ち、画面側は `useSound()` の `setEnabled` / `setVolume` で SoundProvider へ反映する。`App` は起動時の初期値だけを `loadPersisted()` から `SoundProvider` に渡す（`defaultEnabled` と `volume` は初期値専用のため、実行中の変更は `setEnabled` / `setVolume` で行う）
+- サウンド設定は `usePomodoro` が持ち、`updateSound` が `useSound()` の `setEnabled` / `setVolume` を直接呼んで SoundProvider へ反映する（`useEffect` による同期はしない）。`App` は起動時の初期値だけを `loadPersisted()` から `SoundProvider` に渡す（`defaultEnabled` と `volume` は初期値専用のため、実行中の変更はセッターで直接行う）
 - 保存処理は失敗しても例外を外へ出さない（容量超過などでもアプリを止めない）
 
 ### スキーマ移行の方式
 
 - 保存データにはバージョン番号を持たせ、現行は v2（`SCHEMA_VERSION = 2`）。v2 ではサウンド設定（オン・オフと音量 0〜100%）を追加した
 - 読み込みは `loadPersisted` に集約する。壊れた JSON・未知のバージョン・範囲外の設定値は既定値で読み込む（読み込めないデータがあってもタイマーは動く）。v1 のデータは `migrateV1` で v2 へ移行し、サウンド設定は既定値（オン・55%）を補う
-- 読み込みは `loadPersisted` に集約する。壊れた JSON・未知のバージョン・範囲外の設定値は既定値で読み込む（読み込めないデータがあってもタイマーは動く）
 - 形式を変えるときの作法（バージョン引き上げ・移行テスト）は [AGENTS.md](../AGENTS.md) の「スキーマ変更の作法」に従う
 
 ## 4. テスト構成

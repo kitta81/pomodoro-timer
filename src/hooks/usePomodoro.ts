@@ -28,7 +28,7 @@ export function usePomodoro() {
       totalFocusSeconds: persisted.totalFocusSeconds,
     }),
   );
-  const { play } = useSound();
+  const { play, setEnabled, setVolume } = useSound();
   const settingsRef = useRef(settings);
   useEffect(() => {
     settingsRef.current = settings;
@@ -95,6 +95,12 @@ export function usePomodoro() {
 
   // サウンド設定の変更はタイマーをリセットしない
   const updateSound = (next: Partial<SoundSettings>) => {
+    if (next.enabled !== undefined) {
+      setEnabled(next.enabled);
+    }
+    if (next.volume !== undefined) {
+      setVolume(next.volume / 100);
+    }
     setSoundState((prev) => ({ ...prev, ...next }));
   };
 
