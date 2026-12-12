@@ -23,6 +23,7 @@ describe('SessionStats', () => {
       <SessionStats
         totalFocusSessions={5}
         totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
         cycleFocusSessions={1}
         sessionsBeforeLongBreak={4}
         onResetTotals={() => undefined}
@@ -33,6 +34,21 @@ describe('SessionStats', () => {
     expect(screen.getByText('1/4')).toBeInTheDocument();
   });
 
+  it('今日の集中時間を表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        cycleFocusSessions={1}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('キョウ')).toBeInTheDocument();
+    expect(screen.getByText('25min')).toBeInTheDocument();
+  });
+
   it('リセットボタンを押すと onResetTotals が呼ばれる', async () => {
     const user = userEvent.setup();
     const onResetTotals = vi.fn();
@@ -40,6 +56,7 @@ describe('SessionStats', () => {
       <SessionStats
         totalFocusSessions={5}
         totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
         cycleFocusSessions={1}
         sessionsBeforeLongBreak={4}
         onResetTotals={onResetTotals}

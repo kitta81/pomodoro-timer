@@ -33,6 +33,16 @@ export const DEFAULT_SOUND: SoundSettings = {
   volume: 55,
 };
 
+/** 日別の集中セッション記録 */
+export interface HistoryDay {
+  /** 日付（YYYY-MM-DD、ローカル） */
+  date: string;
+  /** その日に完了した集中セッション数 */
+  sessions: number;
+  /** その日の集中時間の合計（秒） */
+  focusSeconds: number;
+}
+
 /** タイマーの状態（実行中の状態はセッション内のみで、永続化しない） */
 export interface PomodoroState {
   phase: Phase;
@@ -48,11 +58,13 @@ export interface PomodoroState {
   limitBreak: boolean;
 }
 
-/** localStorage に保存する内容（スキーマ v2） */
+/** localStorage に保存する内容（スキーマ v3） */
 export interface PersistedPomodoro {
-  version: 2;
+  version: 3;
   settings: TimerSettings;
   sound: SoundSettings;
+  /** 日別の集中セッション記録（過去14日分まで） */
+  history: HistoryDay[];
   totalFocusSessions: number;
   totalFocusSeconds: number;
 }

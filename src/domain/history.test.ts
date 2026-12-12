@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import {
+  HISTORY_RETENTION_DAYS,
+  isValidHistory,
+  recordFocusSession,
+  toDateString,
+  todayFocusSeconds,
+} from './history';
+
+describe('toDateString', () => {
+  it('ローカルの日付を YYYY-MM-DD にする', () => {
+    expect(toDateString(new Date(2026, 11, 13, 9, 30))).toBe('2026-12-13');
+  });
+
+  it('月日をゼロ埋めする', () => {
+    expect(toDateString(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+});
+
+describe('recordFocusSession', () => {
+  it('空の履歴に今日の記録を追加する', () => {
+    const date = new Date(2026, 11, 13, 10, 0);
+    expect(recordFocusSession([], date, 1500)).toEqual([
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500 },
+    ]);
+  });
+
+  it('同じ日の記録があれば回数と時間を加算する', () => {
+    const date = new Date(2026, 11, 13, 15, 0);
+    const history = [{ date: '2026-12-13', sessions: 1, focusSeconds: 1500 }];
+    expect(recordFocusSession(history, date, 1500)).toEqual([
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000 },
+    ]);
+  });
+
+  it('日をまたぐと新しい日の記録になる', () => {
+    const date = new Date(2026, 11, 14, 10, 0);
+    const history = [{ date: '2026-12-13', sessions: 2, focusSeconds: 3000 }];
+    expect(recordFocusSession(history, date, 1500)).toEqual([
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500 },
+    ]);
+  });
+
+  it('14日より古い記録は残さない', () => {
+    const date = new Date(2026, 11, 14, 10, 0);
+    const history = [
+      { date: '2026-11-29', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-01', sessions: 1, focusSeconds: 1500 },
+    ];
+    const result = recordFocusSession(history, date, 1500);
+    expect(result.map((d) => d.date)).toEqual(['2026-12-01', '2026-12-14']);
+  });
+
+  it('元の配列を変更しない', () => {
+    const date = new Date(2026, 11, 13, 10, 0);
+    const history = [{ date: '2026-12-13', sessions: 1, focusSeconds: 1500 }];
+    recordFocusSession(history, date, 1500);
+    expect(history).toEqual([{ date: '2026-12-13', sessions: 1, focusSeconds: 1500 }]);
+  });
+});
+
+describe('todayFocusSeconds', () => {
+  it('今日の記録があればその集中時間を返す', () => {
+    const history = [
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000 },
+    ];
+    expect(todayFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(3000);
+  });
+
+  it('今日の記録がなければ0を返す', () => {
+    const history = [{ date: '2026-12-12', sessions: 1, focusSeconds: 1500 }];
+    expect(todayFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(0);
+  });
+
+  it('空の履歴は0を返す', () => {
+    expect(todayFocusSeconds([], new Date(2026, 11, 13))).toBe(0);
+  });
+});
+
+describe('isValidHistory', () => {
+  it('正しい履歴は真', () => {
+    expect(isValidHistory([{ date: '2026-12-13', sessions: 2, focusSeconds: 3000 }])).toBe(true);
+    expect(isValidHistory([])).toBe(true);
+  });
+
+  it('日付の形式が違うものは偽', () => {
+    expect(isValidHistory([{ date: '2026/12/13', sessions: 1, focusSeconds: 60 }])).toBe(false);
+  });
+
+  it('負の数は偽', () => {
+    expect(isValidHistory([{ date: '2026-12-13', sessions: -1, focusSeconds: 60 }])).toBe(false);
+    expect(isValidHistory([{ date: '2026-12-13', sessions: 1, focusSeconds: -5 }])).toBe(false);
+  });
+
+  it('配列でないものは偽', () => {
+    expect(isValidHistory(null)).toBe(false);
+    expect(isValidHistory('2026-12-13')).toBe(false);
+  });
+});
+
+describe('HISTORY_RETENTION_DAYS', () => {
+  it('14日分を保持する', () => {
+    expect(HISTORY_RETENTION_DAYS).toBe(14);
+  });
+});

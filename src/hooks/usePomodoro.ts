@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSound } from '@bruceblay/materia-ui';
+import { recordFocusSession, todayFocusSeconds } from '../domain/history';
 import {
   createTimer,
   elapsedSeconds,
@@ -13,7 +14,7 @@ import {
   tick,
 } from '../domain/logic';
 import { loadPersisted, savePersisted, SCHEMA_VERSION } from '../domain/storage';
-import type { PomodoroState, SoundSettings, TimerSettings } from '../domain/types';
+import type { HistoryDay, PomodoroState, SoundSettings, TimerSettings } from '../domain/types';
 
 const BASE_TITLE = 'ポモドーロタイマー';
 
@@ -22,6 +23,7 @@ export function usePomodoro() {
   const [persisted] = useState(loadPersisted);
   const [settings, setSettingsState] = useState<TimerSettings>(persisted.settings);
   const [sound, setSoundState] = useState<SoundSettings>(persisted.sound);
+  const [history, setHistory] = useState<HistoryDay[]>(persisted.history);
   const [state, setState] = useState<PomodoroState>(() =>
     createTimer(persisted.settings, {
       totalFocusSessions: persisted.totalFocusSessions,
@@ -46,11 +48,14 @@ export function usePomodoro() {
     return () => window.clearInterval(id);
   }, [state.status]);
 
-  // フェーズ完了を検知して効果音を鳴らす
+  // フェーズ完了を検知して効果音を鳴らし、集中の完了を当日の履歴に記録する
   useEffect(() => {
     const prev = previousRef.current;
     if (state.limitBreak && !prev.limitBreak) {
       play('save');
+      const now = new Date();
+      const duration = phaseDurationSeconds('focus', settingsRef.current);
+      setHistory((prevHistory) => recordFocusSession(prevHistory, now, duration));
     } else if (prev.phase !== 'focus' && state.phase === 'focus' && prev.status === 'running') {
       play('toast');
     }
@@ -65,16 +70,17 @@ export function usePomodoro() {
     };
   }, [state.remainingSeconds, state.phase]);
 
-  // 設定と累計とサウンドを保存する
+  // 設定と累計とサウンドと履歴を保存する
   useEffect(() => {
     savePersisted({
       version: SCHEMA_VERSION,
       settings,
       sound,
+      history,
       totalFocusSessions: state.totalFocusSessions,
       totalFocusSeconds: state.totalFocusSeconds,
     });
-  }, [settings, sound, state.totalFocusSessions, state.totalFocusSeconds]);
+  }, [settings, sound, history, state.totalFocusSessions, state.totalFocusSeconds]);
 
   const start = () => setState((prev) => startTimer(prev));
   const pause = () => setState((prev) => pauseTimer(prev));
@@ -104,17 +110,21 @@ export function usePomodoro() {
     setSoundState((prev) => ({ ...prev, ...next }));
   };
 
-  const resetTotals = () =>
+  const resetTotals = () => {
+    setHistory([]);
     setState((prev) => ({
       ...prev,
       totalFocusSessions: 0,
       totalFocusSeconds: 0,
     }));
+  };
 
   return {
     state,
     settings,
     sound,
+    history,
+    todayFocusSeconds: todayFocusSeconds(history, new Date()),
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
     start,

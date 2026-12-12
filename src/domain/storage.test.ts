@@ -9,7 +9,7 @@ import {
 } from './storage';
 
 const saved: PersistedPomodoro = {
-  version: 2,
+  version: 3,
   settings: {
     focusMinutes: 30,
     shortBreakMinutes: 10,
@@ -20,6 +20,16 @@ const saved: PersistedPomodoro = {
     enabled: false,
     volume: 80,
   },
+  history: [{ date: '2026-12-12', sessions: 2, focusSeconds: 3000 }],
+  totalFocusSessions: 5,
+  totalFocusSeconds: 9000,
+};
+
+/** スキーマ v2 の保存データ（履歴なし） */
+const savedV2 = {
+  version: 2,
+  settings: saved.settings,
+  sound: saved.sound,
   totalFocusSessions: 5,
   totalFocusSeconds: 9000,
 };
@@ -74,14 +84,39 @@ describe('savePersisted / loadPersisted', () => {
     expect(loadPersisted().totalFocusSessions).toBe(0);
   });
 
-  it('v1の保存データはサウンド設定を既定値で補ってv2へ移行する', () => {
+  it('v1の保存データはサウンド設定と履歴を既定値で補ってv3へ移行する', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV1));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(2);
+    expect(loaded.version).toBe(3);
     expect(loaded.settings).toEqual(saved.settings);
     expect(loaded.totalFocusSessions).toBe(5);
     expect(loaded.totalFocusSeconds).toBe(9000);
     expect(loaded.sound).toEqual(DEFAULT_SOUND);
+    expect(loaded.history).toEqual([]);
+  });
+
+  it('v2の保存データは履歴を空で補ってv3へ移行する', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV2));
+    const loaded = loadPersisted();
+    expect(loaded.version).toBe(3);
+    expect(loaded.settings).toEqual(saved.settings);
+    expect(loaded.sound).toEqual(saved.sound);
+    expect(loaded.totalFocusSessions).toBe(5);
+    expect(loaded.totalFocusSeconds).toBe(9000);
+    expect(loaded.history).toEqual([]);
+  });
+
+  it('履歴の形式が違うときは空の履歴で読み込む', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...saved,
+        history: [{ date: '2026/12/12', sessions: 2, focusSeconds: 3000 }],
+      }),
+    );
+    const loaded = loadPersisted();
+    expect(loaded.history).toEqual([]);
+    expect(loaded.totalFocusSessions).toBe(5);
   });
 
   it('v2のサウンド設定が範囲外のときは既定のサウンド設定を返す', () => {
