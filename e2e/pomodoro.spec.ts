@@ -32,3 +32,9 @@ test('フォーカス時間を変えると残り時間が変わる', async ({ pa
   await page.getByRole('option', { name: '15 min', exact: true }).click();
   await expect(page.getByLabel('残り時間')).toHaveText('15:00');
 });
+
+test('セッション履歴のグラフが表示される', async ({ page }) => {
+  const chart = page.getByRole('img', { name: 'セッション' });
+  await expect(chart).toBeVisible();
+  await expect(chart.getByRole('meter').first()).toBeVisible();
+});

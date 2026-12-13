@@ -119,6 +119,19 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.totalFocusSessions).toBe(5);
   });
 
+  it('v3の履歴が不正なときは空の履歴を返す', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...saved,
+        history: [{ date: '2026-12-11', sessions: -1, focusSeconds: 3000 }],
+      }),
+    );
+    const loaded = loadPersisted();
+    expect(loaded.history).toEqual([]);
+    expect(loaded.totalFocusSessions).toBe(5);
+  });
+
   it('v2のサウンド設定が範囲外のときは既定のサウンド設定を返す', () => {
     window.localStorage.setItem(
       STORAGE_KEY,

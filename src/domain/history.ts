@@ -5,12 +5,28 @@ export type { HistoryDay } from './types';
 /** 日別の履歴を保持する日数 */
 export const HISTORY_RETENTION_DAYS = 14;
 
+/** グラフに表示する日数 */
+export const HISTORY_GRAPH_DAYS = 7;
+
 /** ローカルの日付を YYYY-MM-DD にする */
 export function toDateString(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+/** 日付文字列に日数を加える（YYYY-MM-DD のまま返す） */
+function addDays(dateString: string, days: number): string {
+  const [year, month, day] = dateString.split('-').map(Number);
+  // 正午で生成する。00:00 だと夏時間の移行日などに日付がずれることがあるため
+  return toDateString(new Date(year, month - 1, day + days, 12));
+}
+
+/** YYYY-MM-DD を M/D の表示用ラベルにする（漢字は使わない） */
+export function shortDateLabel(dateString: string): string {
+  const parts = dateString.split('-');
+  return `${Number(parts[1])}/${Number(parts[2])}`;
 }
 
 function isValidHistoryDay(value: unknown): value is HistoryDay {
@@ -50,11 +66,25 @@ export function recordFocusSession(
           : day,
       )
     : [...history, { date: today, sessions: 1, focusSeconds }];
-  return updated.filter((day) => day.date >= cutoffString);
+  return updated
+    .filter((day) => day.date >= cutoffString)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
 /** 指定した日の集中時間の合計（秒）を返す。記録がなければ0 */
 export function todayFocusSeconds(history: HistoryDay[], date: Date): number {
   const today = toDateString(date);
   return history.find((day) => day.date === today)?.focusSeconds ?? 0;
+}
+
+/** 直近N日分の記録を返す。記録の無い日は0で埋める */
+export function lastNDays(history: HistoryDay[], days: number, todayString: string): HistoryDay[] {
+  const byDate = new Map(history.map((day) => [day.date, day]));
+  const result: HistoryDay[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = addDays(todayString, -i);
+    const found = byDate.get(date);
+    result.push(found ?? { date, sessions: 0, focusSeconds: 0 });
+  }
+  return result;
 }
