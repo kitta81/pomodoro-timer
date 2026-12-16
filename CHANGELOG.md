@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.2.0...pomodoro-timer-v0.3.0) (2026-12-16)
+
+
+### 新機能
+
+* 集中時間の週間合計表示を追加する ([#18](https://github.com/kitta81/pomodoro-timer/issues/18)) ([f30d440](https://github.com/kitta81/pomodoro-timer/commit/f30d440b1efe52a9c7806436b2e852a3c99737c1))
+
 ## [0.2.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.1.0...pomodoro-timer-v0.2.0) (2026-12-12)
 
 
