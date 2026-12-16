@@ -82,10 +82,14 @@ export function todayFocusSeconds(history: HistoryDay[], date: Date): number {
 
 /** 今日を含む過去7日分の集中時間の合計（秒）を返す。期間外と未来日の記録は含めない */
 export function weeklyFocusSeconds(history: HistoryDay[], date: Date): number {
-  return lastNDays(history, WEEKLY_TOTAL_DAYS, toDateString(date)).reduce(
-    (sum, day) => sum + day.focusSeconds,
-    0,
+  const today = toDateString(date);
+  // 記録の無い日のダミーは作らず、期間内の記録だけを合計する（毎秒の再描画で呼ばれるため）
+  const limit = toDateString(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - (WEEKLY_TOTAL_DAYS - 1)),
   );
+  return history
+    .filter((day) => day.date >= limit && day.date <= today)
+    .reduce((sum, day) => sum + day.focusSeconds, 0);
 }
 
 /** 直近N日分の記録を返す。記録の無い日は0で埋める */

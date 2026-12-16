@@ -266,10 +266,9 @@ describe('usePomodoro', () => {
   });
 
   it('保存された履歴で週間合計が表示される', () => {
-    const sixDaysAgo = new Date();
-    sixDaysAgo.setDate(sixDaysAgo.getDate() - 6);
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    vi.setSystemTime(new Date(2026, 11, 13, 18, 0));
+    const sixDaysAgo = new Date(2026, 11, 7);
+    const sevenDaysAgo = new Date(2026, 11, 6);
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
