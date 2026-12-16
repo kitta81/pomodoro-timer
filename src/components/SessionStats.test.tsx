@@ -24,6 +24,7 @@ describe('SessionStats', () => {
         totalFocusSessions={5}
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
         cycleFocusSessions={1}
         sessionsBeforeLongBreak={4}
         onResetTotals={() => undefined}
@@ -40,6 +41,7 @@ describe('SessionStats', () => {
         totalFocusSessions={5}
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
         cycleFocusSessions={1}
         sessionsBeforeLongBreak={4}
         onResetTotals={() => undefined}
@@ -47,6 +49,22 @@ describe('SessionStats', () => {
     );
     expect(screen.getByText('キョウ')).toBeInTheDocument();
     expect(screen.getByText('25min')).toBeInTheDocument();
+  });
+
+  it('週間合計の集中時間を漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        cycleFocusSessions={1}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('1シュウカン')).toBeInTheDocument();
+    expect(screen.getByText('2h 30min')).toBeInTheDocument();
   });
 
   it('リセットボタンを押すと onResetTotals が呼ばれる', async () => {
@@ -57,6 +75,7 @@ describe('SessionStats', () => {
         totalFocusSessions={5}
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
         cycleFocusSessions={1}
         sessionsBeforeLongBreak={4}
         onResetTotals={onResetTotals}
