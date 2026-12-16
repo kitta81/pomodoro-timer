@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSound } from '@bruceblay/materia-ui';
-import { recordFocusSession, todayFocusSeconds } from '../domain/history';
+import { recordFocusSession, todayFocusSeconds, weeklyFocusSeconds } from '../domain/history';
 import {
   createTimer,
   elapsedSeconds,
@@ -125,6 +125,7 @@ export function usePomodoro() {
     sound,
     history,
     todayFocusSeconds: todayFocusSeconds(history, new Date()),
+    weeklyFocusSeconds: weeklyFocusSeconds(history, new Date()),
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
     start,

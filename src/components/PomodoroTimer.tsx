@@ -66,6 +66,7 @@ export default function PomodoroTimer() {
     settings,
     sound,
     todayFocusSeconds,
+    weeklyFocusSeconds,
     history,
     elapsed,
     duration,
@@ -178,6 +179,7 @@ export default function PomodoroTimer() {
         totalFocusSessions={state.totalFocusSessions}
         totalFocusSeconds={state.totalFocusSeconds}
         todayFocusSeconds={todayFocusSeconds}
+        weeklyFocusSeconds={weeklyFocusSeconds}
         cycleFocusSessions={state.cycleFocusSessions}
         sessionsBeforeLongBreak={settings.sessionsBeforeLongBreak}
         onResetTotals={resetTotals}

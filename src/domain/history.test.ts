@@ -7,6 +7,7 @@ import {
   shortDateLabel,
   toDateString,
   todayFocusSeconds,
+  weeklyFocusSeconds,
   type HistoryDay,
 } from './history';
 
@@ -122,6 +123,32 @@ describe('todayFocusSeconds', () => {
 
   it('空の履歴は0を返す', () => {
     expect(todayFocusSeconds([], new Date(2026, 11, 13))).toBe(0);
+  });
+});
+
+describe('weeklyFocusSeconds', () => {
+  it('今日を含む過去7日分の集中時間を合計する', () => {
+    const history = [
+      { date: '2026-12-07', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500 },
+    ];
+    expect(weeklyFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(6000);
+  });
+
+  it('7日より前の記録と未来日の記録は合計に含めない', () => {
+    const history = [
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500 },
+    ];
+    expect(weeklyFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(1500);
+  });
+
+  it('対象期間に記録がなければ0を返す', () => {
+    const history = [{ date: '2026-12-01', sessions: 1, focusSeconds: 1500 }];
+    expect(weeklyFocusSeconds(history, new Date(2026, 11, 13))).toBe(0);
+    expect(weeklyFocusSeconds([], new Date(2026, 11, 13))).toBe(0);
   });
 });
 

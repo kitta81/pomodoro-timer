@@ -264,4 +264,32 @@ describe('usePomodoro', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
     expect(result.current.todayFocusSeconds).toBe(3000);
   });
+
+  it('保存された履歴で週間合計が表示される', () => {
+    vi.setSystemTime(new Date(2026, 11, 13, 18, 0));
+    const sixDaysAgo = new Date(2026, 11, 7);
+    const sevenDaysAgo = new Date(2026, 11, 6);
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 3,
+        settings: {
+          focusMinutes: 25,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          sessionsBeforeLongBreak: 4,
+        },
+        sound: { enabled: true, volume: 55 },
+        history: [
+          { date: toDateString(sevenDaysAgo), sessions: 1, focusSeconds: 1500 },
+          { date: toDateString(sixDaysAgo), sessions: 2, focusSeconds: 3000 },
+          { date: toDateString(new Date()), sessions: 1, focusSeconds: 1500 },
+        ],
+        totalFocusSessions: 4,
+        totalFocusSeconds: 6000,
+      }),
+    );
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    expect(result.current.weeklyFocusSeconds).toBe(4500);
+  });
 });

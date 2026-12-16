@@ -8,6 +8,9 @@ export const HISTORY_RETENTION_DAYS = 14;
 /** グラフに表示する日数 */
 export const HISTORY_GRAPH_DAYS = 7;
 
+/** 週間合計の対象日数（今日を含む過去7日分） */
+export const WEEKLY_TOTAL_DAYS = 7;
+
 /** ローカルの日付を YYYY-MM-DD にする */
 export function toDateString(date: Date): string {
   const year = date.getFullYear();
@@ -75,6 +78,18 @@ export function recordFocusSession(
 export function todayFocusSeconds(history: HistoryDay[], date: Date): number {
   const today = toDateString(date);
   return history.find((day) => day.date === today)?.focusSeconds ?? 0;
+}
+
+/** 今日を含む過去7日分の集中時間の合計（秒）を返す。期間外と未来日の記録は含めない */
+export function weeklyFocusSeconds(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  // 記録の無い日のダミーは作らず、期間内の記録だけを合計する（毎秒の再描画で呼ばれるため）
+  const limit = toDateString(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - (WEEKLY_TOTAL_DAYS - 1)),
+  );
+  return history
+    .filter((day) => day.date >= limit && day.date <= today)
+    .reduce((sum, day) => sum + day.focusSeconds, 0);
 }
 
 /** 直近N日分の記録を返す。記録の無い日は0で埋める */
