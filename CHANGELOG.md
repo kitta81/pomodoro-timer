@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.3.0...pomodoro-timer-v0.4.0) (2026-12-17)
+
+
+### 新機能
+
+* セッション履歴の週間グラフに曜日ラベルを追加する ([#26](https://github.com/kitta81/pomodoro-timer/issues/26)) ([b7d81c4](https://github.com/kitta81/pomodoro-timer/commit/b7d81c4ab92647a7a92c219d4e08b5bea61ecb30))
+
 ## [0.3.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.2.0...pomodoro-timer-v0.3.0) (2026-12-16)
 
 
