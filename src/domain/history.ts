@@ -32,6 +32,16 @@ export function shortDateLabel(dateString: string): string {
   return `${Number(parts[1])}/${Number(parts[2])}`;
 }
 
+/** 曜日の表示用ラベル（日曜始まり、英語3文字。漢字は使わない） */
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** YYYY-MM-DD の曜日を英語3文字のラベルにする */
+export function weekdayLabel(dateString: string): string {
+  const [year, month, day] = dateString.split('-').map(Number);
+  // 正午で生成する。00:00 だと夏時間の移行日などに日付がずれることがあるため
+  return WEEKDAY_LABELS[new Date(year, month - 1, day, 12).getDay()];
+}
+
 function isValidHistoryDay(value: unknown): value is HistoryDay {
   if (typeof value !== 'object' || value === null) {
     return false;
