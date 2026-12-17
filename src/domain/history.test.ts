@@ -6,6 +6,7 @@ import {
   recordFocusSession,
   shortDateLabel,
   toDateString,
+  weekdayLabel,
   todayFocusSeconds,
   weeklyFocusSeconds,
   type HistoryDay,
@@ -25,6 +26,19 @@ describe('shortDateLabel', () => {
   it('YYYY-MM-DD を M/D にする', () => {
     expect(shortDateLabel('2026-12-12')).toBe('12/12');
     expect(shortDateLabel('2026-01-05')).toBe('1/5');
+  });
+});
+
+describe('weekdayLabel', () => {
+  it('YYYY-MM-DD の曜日を英語3文字で返す', () => {
+    // 2026-12-06 は日曜、2026-12-12 は土曜
+    expect(weekdayLabel('2026-12-06')).toBe('Sun');
+    expect(weekdayLabel('2026-12-07')).toBe('Mon');
+    expect(weekdayLabel('2026-12-08')).toBe('Tue');
+    expect(weekdayLabel('2026-12-09')).toBe('Wed');
+    expect(weekdayLabel('2026-12-10')).toBe('Thu');
+    expect(weekdayLabel('2026-12-11')).toBe('Fri');
+    expect(weekdayLabel('2026-12-12')).toBe('Sat');
   });
 });
 

@@ -4,6 +4,7 @@ import {
   lastNDays,
   shortDateLabel,
   toDateString,
+  weekdayLabel,
   type HistoryDay,
 } from '../domain/history';
 
@@ -19,7 +20,10 @@ export default function SessionHistoryChart({ history, today = new Date() }: Ses
   return (
     <Chart
       title="セッション"
-      data={days.map((day) => ({ label: shortDateLabel(day.date), value: day.sessions }))}
+      data={days.map((day) => ({
+        label: `${shortDateLabel(day.date)} ${weekdayLabel(day.date)}`,
+        value: day.sessions,
+      }))}
     />
   );
 }
