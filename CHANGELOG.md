@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.4.0...pomodoro-timer-v0.5.0) (2026-12-19)
+
+
+### 新機能
+
+* 休憩時間のプリセット（5分／10分／15分）を追加 ([#30](https://github.com/kitta81/pomodoro-timer/issues/30)) ([68e52ca](https://github.com/kitta81/pomodoro-timer/commit/68e52caa5f3f56fb45f630424a147818542540df))
+
 ## [0.4.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.3.0...pomodoro-timer-v0.4.0) (2026-12-17)
 
 
