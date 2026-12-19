@@ -81,6 +81,28 @@ describe('PomodoroTimer', () => {
     expect(screen.getByText('0/3')).toBeInTheDocument();
   });
 
+  it('ブレイクプリセット（5分／10分／15分）をワンタップで切り替えられる', () => {
+    render(<PomodoroTimer />, { wrapper });
+    expect(screen.getByRole('button', { name: 'ブレイク 5 min' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'ブレイク 15 min' }));
+    expect(screen.getByRole('button', { name: 'ブレイク 15 min' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'ブレイク 5 min' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'スキップ' }));
+    expect(screen.getByLabelText('残り時間')).toHaveTextContent('15:00');
+    fireEvent.click(screen.getByRole('button', { name: 'ブレイク 10 min' }));
+    fireEvent.click(screen.getByRole('button', { name: 'スキップ' }));
+    expect(screen.getByLabelText('残り時間')).toHaveTextContent('10:00');
+  });
+
   it('フォーカスが終わると Limit Break が出て、閉じるとブレイクになる', () => {
     render(<PomodoroTimer />, { wrapper });
     changeFocusMinutes('15');
