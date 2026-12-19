@@ -144,10 +144,27 @@ export default function PomodoroTimer() {
             onChange={(v) => updateSettings({ sessionsBeforeLongBreak: v })}
           />
         </div>
+        <div
+          role="group"
+          aria-label="ブレイクプリセット"
+          style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, flexWrap: 'wrap' }}
+        >
+          <span>ブレイクプリセット</span>
+          {SHORT_BREAK_OPTIONS.map((minutes) => (
+            <Button
+              key={minutes}
+              variant={settings.shortBreakMinutes === minutes ? 'window' : 'ghost'}
+              size="sm"
+              aria-label={`ブレイク ${minutes} min`}
+              aria-pressed={settings.shortBreakMinutes === minutes}
+              onClick={() => updateSettings({ shortBreakMinutes: minutes })}
+            >
+              {`${minutes} min`}
+            </Button>
+          ))}
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-          <div
-            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-          >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>サウンド</span>
             <Button
               variant="ghost"
