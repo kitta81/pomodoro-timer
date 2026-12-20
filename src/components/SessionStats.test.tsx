@@ -126,4 +126,20 @@ describe('SessionStats', () => {
     );
     expect(screen.getByText('9/8 (100%) タッセイ!')).toBeInTheDocument();
   });
+  it('目標が0でもゼロ除算や達成表示にならない', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={0}
+        totalFocusSeconds={0}
+        todayFocusSeconds={0}
+        weeklyFocusSeconds={0}
+        cycleFocusSessions={0}
+        todaySessions={0}
+        dailyGoalSessions={0}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('0/0 (0%)')).toBeInTheDocument();
+  });
 });

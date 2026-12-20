@@ -37,9 +37,12 @@ export default function SessionStats({
   sessionsBeforeLongBreak,
   onResetTotals,
 }: SessionStatsProps) {
-  const goalPercent = Math.min(100, Math.round((todaySessions / dailyGoalSessions) * 100));
+  const goalPercent =
+    dailyGoalSessions > 0
+      ? Math.min(100, Math.round((todaySessions / dailyGoalSessions) * 100))
+      : 0;
   const goalValue = `${todaySessions}/${dailyGoalSessions} (${goalPercent}%)${
-    todaySessions >= dailyGoalSessions ? ' タッセイ!' : ''
+    dailyGoalSessions > 0 && todaySessions >= dailyGoalSessions ? ' タッセイ!' : ''
   }`;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
