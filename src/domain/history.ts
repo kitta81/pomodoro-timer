@@ -90,6 +90,14 @@ export function todayFocusSeconds(history: HistoryDay[], date: Date): number {
   return history.find((day) => day.date === today)?.focusSeconds ?? 0;
 }
 
+/**
+ * 指定した日の完了セッション数を返す。記録がなければ0
+ */
+export function todaySessions(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  return history.find((day) => day.date === today)?.sessions ?? 0;
+}
+
 /** 今日を含む過去7日分の集中時間の合計（秒）を返す。期間外と未来日の記録は含めない */
 export function weeklyFocusSeconds(history: HistoryDay[], date: Date): number {
   const today = toDateString(date);

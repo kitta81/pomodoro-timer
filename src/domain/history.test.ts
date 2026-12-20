@@ -8,6 +8,7 @@ import {
   toDateString,
   weekdayLabel,
   todayFocusSeconds,
+  todaySessions,
   weeklyFocusSeconds,
   type HistoryDay,
 } from './history';
@@ -190,5 +191,19 @@ describe('isValidHistory', () => {
 describe('HISTORY_RETENTION_DAYS', () => {
   it('14日分を保持する', () => {
     expect(HISTORY_RETENTION_DAYS).toBe(14);
+  });
+});
+
+describe('todaySessions', () => {
+  it('今日の完了セッション数を返す', () => {
+    const history = [
+      { date: '2026-12-12', sessions: 3, focusSeconds: 4500 },
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000 },
+    ];
+    expect(todaySessions(history, new Date(2026, 11, 13, 10, 0))).toBe(2);
+  });
+
+  it('今日の記録がなければ0を返す', () => {
+    expect(todaySessions([], new Date(2026, 11, 13))).toBe(0);
   });
 });

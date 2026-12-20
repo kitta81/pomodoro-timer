@@ -33,6 +33,9 @@ export const DEFAULT_SOUND: SoundSettings = {
   volume: 55,
 };
 
+/** 1日の目標セッション数の既定値 */
+export const DEFAULT_DAILY_GOAL_SESSIONS = 8;
+
 /** 日別の集中セッション記録 */
 export interface HistoryDay {
   /** 日付（YYYY-MM-DD、ローカル） */
@@ -58,11 +61,13 @@ export interface PomodoroState {
   limitBreak: boolean;
 }
 
-/** localStorage に保存する内容（スキーマ v3） */
+/** localStorage に保存する内容（スキーマ v4） */
 export interface PersistedPomodoro {
-  version: 3;
+  version: 4;
   settings: TimerSettings;
   sound: SoundSettings;
+  /** 1日の目標セッション数。変更してもタイマーはリセットしないため settings とは分ける */
+  dailyGoalSessions: number;
   /** 日別の集中セッション記録（過去14日分まで） */
   history: HistoryDay[];
   totalFocusSessions: number;

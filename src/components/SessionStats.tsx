@@ -18,6 +18,10 @@ interface SessionStatsProps {
   /** 今日を含む過去7日分の集中時間の合計（秒） */
   weeklyFocusSeconds: number;
   cycleFocusSessions: number;
+  /** 今日完了したセッション数 */
+  todaySessions: number;
+  /** 1日の目標セッション数 */
+  dailyGoalSessions: number;
   sessionsBeforeLongBreak: number;
   onResetTotals: () => void;
 }
@@ -28,9 +32,18 @@ export default function SessionStats({
   todayFocusSeconds,
   weeklyFocusSeconds,
   cycleFocusSessions,
+  todaySessions,
+  dailyGoalSessions,
   sessionsBeforeLongBreak,
   onResetTotals,
 }: SessionStatsProps) {
+  const goalPercent =
+    dailyGoalSessions > 0
+      ? Math.min(100, Math.round((todaySessions / dailyGoalSessions) * 100))
+      : 0;
+  const goalValue = `${todaySessions}/${dailyGoalSessions} (${goalPercent}%)${
+    dailyGoalSessions > 0 && todaySessions >= dailyGoalSessions ? ' タッセイ!' : ''
+  }`;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <Counter
@@ -39,6 +52,7 @@ export default function SessionStats({
           { label: 'フォーカス', value: formatTotalTime(totalFocusSeconds) },
           { label: 'キョウ', value: formatTotalTime(todayFocusSeconds) },
           { label: '1シュウカン', value: formatTotalTime(weeklyFocusSeconds) },
+          { label: 'モクヒョウ', value: goalValue },
           {
             label: 'サイクル',
             value: `${cycleFocusSessions}/${sessionsBeforeLongBreak}`,

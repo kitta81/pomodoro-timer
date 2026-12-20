@@ -9,7 +9,8 @@ import {
 } from './storage';
 
 const saved: PersistedPomodoro = {
-  version: 3,
+  version: 4,
+  dailyGoalSessions: 6,
   settings: {
     focusMinutes: 30,
     shortBreakMinutes: 10,
@@ -26,6 +27,15 @@ const saved: PersistedPomodoro = {
 };
 
 /** スキーマ v2 の保存データ（履歴なし） */
+const savedV3 = {
+  version: 3,
+  settings: saved.settings,
+  sound: saved.sound,
+  history: saved.history,
+  totalFocusSessions: 5,
+  totalFocusSeconds: 9000,
+};
+
 const savedV2 = {
   version: 2,
   settings: saved.settings,
@@ -84,10 +94,10 @@ describe('savePersisted / loadPersisted', () => {
     expect(loadPersisted().totalFocusSessions).toBe(0);
   });
 
-  it('v1の保存データはサウンド設定と履歴を既定値で補ってv3へ移行する', () => {
+  it('v1の保存データはサウンド設定と履歴と目標を既定値で補ってv4へ移行する', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV1));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(3);
+    expect(loaded.version).toBe(4);
     expect(loaded.settings).toEqual(saved.settings);
     expect(loaded.totalFocusSessions).toBe(5);
     expect(loaded.totalFocusSeconds).toBe(9000);
@@ -95,15 +105,34 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.history).toEqual([]);
   });
 
-  it('v2の保存データは履歴を空で補ってv3へ移行する', () => {
+  it('v2の保存データは履歴と目標を既定値で補ってv4へ移行する', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV2));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(3);
+    expect(loaded.version).toBe(4);
     expect(loaded.settings).toEqual(saved.settings);
     expect(loaded.sound).toEqual(saved.sound);
     expect(loaded.totalFocusSessions).toBe(5);
     expect(loaded.totalFocusSeconds).toBe(9000);
     expect(loaded.history).toEqual([]);
+  });
+
+  it('v3の保存データは目標を既定値で補ってv4へ移行し、履歴と累計を保つ', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV3));
+    const loaded = loadPersisted();
+    expect(loaded.version).toBe(4);
+    expect(loaded.dailyGoalSessions).toBe(DEFAULT_PERSISTED.dailyGoalSessions);
+    expect(loaded.history).toEqual(saved.history);
+    expect(loaded.totalFocusSessions).toBe(5);
+  });
+
+  it('目標が範囲外のときは既定の目標を返す', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...saved, dailyGoalSessions: 0 }),
+    );
+    const loaded = loadPersisted();
+    expect(loaded.dailyGoalSessions).toBe(DEFAULT_PERSISTED.dailyGoalSessions);
+    expect(loaded.totalFocusSessions).toBe(5);
   });
 
   it('履歴の形式が違うときは空の履歴で読み込む', () => {

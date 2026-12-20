@@ -19,6 +19,7 @@ const FOCUS_OPTIONS = [15, 25, 30, 45, 50, 60];
 const SHORT_BREAK_OPTIONS = [5, 10, 15];
 const LONG_BREAK_OPTIONS = [15, 20, 30];
 const CYCLE_OPTIONS = [2, 3, 4, 5];
+const DAILY_GOAL_OPTIONS = [2, 4, 6, 8, 10, 12];
 
 function DurationSelect({
   label,
@@ -66,6 +67,8 @@ export default function PomodoroTimer() {
     settings,
     sound,
     todayFocusSeconds,
+    todaySessions,
+    dailyGoalSessions,
     weeklyFocusSeconds,
     history,
     elapsed,
@@ -77,6 +80,7 @@ export default function PomodoroTimer() {
     dismissLimitBreak,
     updateSettings,
     updateSound,
+    updateDailyGoal,
     resetTotals,
   } = usePomodoro();
   const running = state.status === 'running';
@@ -135,6 +139,13 @@ export default function PomodoroTimer() {
             options={LONG_BREAK_OPTIONS}
             unit="min"
             onChange={(v) => updateSettings({ longBreakMinutes: v })}
+          />
+          <DurationSelect
+            label="1ニチノモクヒョウ"
+            value={dailyGoalSessions}
+            options={DAILY_GOAL_OPTIONS}
+            unit=""
+            onChange={updateDailyGoal}
           />
           <DurationSelect
             label="ロングブレイクまで"
@@ -198,6 +209,8 @@ export default function PomodoroTimer() {
         todayFocusSeconds={todayFocusSeconds}
         weeklyFocusSeconds={weeklyFocusSeconds}
         cycleFocusSessions={state.cycleFocusSessions}
+        todaySessions={todaySessions}
+        dailyGoalSessions={dailyGoalSessions}
         sessionsBeforeLongBreak={settings.sessionsBeforeLongBreak}
         onResetTotals={resetTotals}
       />
