@@ -26,6 +26,8 @@ describe('SessionStats', () => {
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
         cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
         onResetTotals={() => undefined}
       />,
@@ -43,6 +45,8 @@ describe('SessionStats', () => {
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
         cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
         onResetTotals={() => undefined}
       />,
@@ -59,6 +63,8 @@ describe('SessionStats', () => {
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
         cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
         onResetTotals={() => undefined}
       />,
@@ -77,11 +83,47 @@ describe('SessionStats', () => {
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
         cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
         onResetTotals={onResetTotals}
       />,
     );
     await user.click(screen.getByRole('button', { name: 'トータルリセット' }));
     expect(onResetTotals).toHaveBeenCalledTimes(1);
+  });
+  it('今日の目標に対する進捗を表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={75 * 60}
+        weeklyFocusSeconds={150 * 60}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('モクヒョウ')).toBeInTheDocument();
+    expect(screen.getByText('3/8 (38%)')).toBeInTheDocument();
+  });
+
+  it('目標を達成したら達成を表示し進捗率は100%で頭打ちにする', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={9}
+        totalFocusSeconds={225 * 60}
+        todayFocusSeconds={225 * 60}
+        weeklyFocusSeconds={225 * 60}
+        cycleFocusSessions={1}
+        todaySessions={9}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('9/8 (100%) タッセイ!')).toBeInTheDocument();
   });
 });
