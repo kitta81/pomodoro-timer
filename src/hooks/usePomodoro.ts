@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSound } from '@bruceblay/materia-ui';
-import { recordFocusSession, todayFocusSeconds, weeklyFocusSeconds } from '../domain/history';
+import {
+  recordFocusSession,
+  todayFocusSeconds,
+  todaySessions,
+  weeklyFocusSeconds,
+} from '../domain/history';
 import {
   createTimer,
   elapsedSeconds,
@@ -24,6 +29,7 @@ export function usePomodoro() {
   const [settings, setSettingsState] = useState<TimerSettings>(persisted.settings);
   const [sound, setSoundState] = useState<SoundSettings>(persisted.sound);
   const [history, setHistory] = useState<HistoryDay[]>(persisted.history);
+  const [dailyGoalSessions, setDailyGoalSessions] = useState(persisted.dailyGoalSessions);
   const [state, setState] = useState<PomodoroState>(() =>
     createTimer(persisted.settings, {
       totalFocusSessions: persisted.totalFocusSessions,
@@ -76,11 +82,12 @@ export function usePomodoro() {
       version: SCHEMA_VERSION,
       settings,
       sound,
+      dailyGoalSessions,
       history,
       totalFocusSessions: state.totalFocusSessions,
       totalFocusSeconds: state.totalFocusSeconds,
     });
-  }, [settings, sound, history, state.totalFocusSessions, state.totalFocusSeconds]);
+  }, [settings, sound, dailyGoalSessions, history, state.totalFocusSessions, state.totalFocusSeconds]);
 
   const start = () => setState((prev) => startTimer(prev));
   const pause = () => setState((prev) => pauseTimer(prev));
@@ -110,6 +117,9 @@ export function usePomodoro() {
     setSoundState((prev) => ({ ...prev, ...next }));
   };
 
+  // 目標の変更はタイマーをリセットしない
+  const updateDailyGoal = (next: number) => setDailyGoalSessions(next);
+
   const resetTotals = () => {
     setHistory([]);
     setState((prev) => ({
@@ -125,6 +135,8 @@ export function usePomodoro() {
     sound,
     history,
     todayFocusSeconds: todayFocusSeconds(history, new Date()),
+    todaySessions: todaySessions(history, new Date()),
+    dailyGoalSessions,
     weeklyFocusSeconds: weeklyFocusSeconds(history, new Date()),
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
@@ -135,6 +147,7 @@ export function usePomodoro() {
     dismissLimitBreak,
     updateSettings,
     updateSound,
+    updateDailyGoal,
     resetTotals,
   };
 }
