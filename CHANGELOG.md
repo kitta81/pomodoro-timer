@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.5.0...pomodoro-timer-v0.6.0) (2026-12-20)
+
+
+### 新機能
+
+* 1日の目標セッション数と進捗表示を追加する ([#33](https://github.com/kitta81/pomodoro-timer/issues/33)) ([9c211e1](https://github.com/kitta81/pomodoro-timer/commit/9c211e111d621de66dfc02ccaf7af608266bf047))
+
 ## [0.5.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.4.0...pomodoro-timer-v0.5.0) (2026-12-19)
 
 
