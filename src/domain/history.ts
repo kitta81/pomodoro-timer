@@ -110,6 +110,24 @@ export function weeklyFocusSeconds(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.focusSeconds, 0);
 }
 
+/** CSVのヘッダー行 */
+const HISTORY_CSV_HEADER = '日付,セッション数,集中時間（秒）,集中時間（分）';
+
+/**
+ * 日別履歴をCSV文字列にする。日付の古い順に並べ、集中時間（分）は小数第2位まで。
+ * Excelで文字化けしないようUTF-8 BOM付き・CRLF改行にする。履歴が空ならヘッダーのみ。
+ * 値は日付と数値のみで、カンマ・引用符・改行を含み得ないためエスケープは不要。
+ */
+export function historyToCsv(history: HistoryDay[]): string {
+  const rows = [...history]
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .map((day) => {
+      const focusMinutes = Math.round((day.focusSeconds / 60) * 100) / 100;
+      return `${day.date},${day.sessions},${day.focusSeconds},${focusMinutes}`;
+    });
+  return `\uFEFF${[HISTORY_CSV_HEADER, ...rows].join('\r\n')}\r\n`;
+}
+
 /** 直近N日分の記録を返す。記録の無い日は0で埋める */
 export function lastNDays(history: HistoryDay[], days: number, todayString: string): HistoryDay[] {
   const byDate = new Map(history.map((day) => [day.date, day]));
