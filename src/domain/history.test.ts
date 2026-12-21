@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   HISTORY_RETENTION_DAYS,
+  historyToCsv,
   isValidHistory,
   lastNDays,
   recordFocusSession,
@@ -191,6 +192,42 @@ describe('isValidHistory', () => {
 describe('HISTORY_RETENTION_DAYS', () => {
   it('14日分を保持する', () => {
     expect(HISTORY_RETENTION_DAYS).toBe(14);
+  });
+});
+
+describe('historyToCsv', () => {
+  it('日付の古い順に、BOM付きCSVで出す', () => {
+    const csv = historyToCsv([
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+    ]);
+    expect(csv).toBe(
+      '\uFEFF日付,セッション数,集中時間（秒）,集中時間（分）\r\n' +
+        '2026-12-10,2,3000,50\r\n' +
+        '2026-12-12,1,1500,25\r\n',
+    );
+  });
+
+  it('集中時間（分）は小数第2位までで出す', () => {
+    expect(historyToCsv([{ date: '2026-12-12', sessions: 1, focusSeconds: 90 }])).toContain(
+      '2026-12-12,1,90,1.5\r\n',
+    );
+    expect(historyToCsv([{ date: '2026-12-12', sessions: 1, focusSeconds: 100 }])).toContain(
+      '2026-12-12,1,100,1.67\r\n',
+    );
+  });
+
+  it('履歴が空ならヘッダーのみになる', () => {
+    expect(historyToCsv([])).toBe('\uFEFF日付,セッション数,集中時間（秒）,集中時間（分）\r\n');
+  });
+
+  it('元の配列の並びを変更しない', () => {
+    const history: HistoryDay[] = [
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+    ];
+    historyToCsv(history);
+    expect(history.map((d) => d.date)).toEqual(['2026-12-12', '2026-12-10']);
   });
 });
 
