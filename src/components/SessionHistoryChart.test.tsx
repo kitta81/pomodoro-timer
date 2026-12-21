@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { lastNDays, type HistoryDay } from '../domain/history';
 import SessionHistoryChart from './SessionHistoryChart';
 
@@ -26,6 +27,27 @@ describe('SessionHistoryChart', () => {
     for (const meter of screen.getAllByRole('meter')) {
       expect(meter).toHaveAttribute('aria-valuenow', '0');
     }
+  });
+
+  it('CSVダウンロードボタンで履歴のCSVダウンロードを開始する', async () => {
+    const user = userEvent.setup();
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:mock');
+    vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL: vi.fn() });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    render(<SessionHistoryChart history={history} today={new Date(2026, 11, 12)} />);
+    await user.click(screen.getByRole('button', { name: 'CSVダウンロード' }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    const blob = createObjectURL.mock.calls[0][0];
+    expect(blob.type).toBe('text/csv');
+    expect(await blob.text()).toContain('2026-12-10,2,3000,50');
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    clickSpy.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('履歴が空のときはCSVダウンロードボタンを無効化する', () => {
+    render(<SessionHistoryChart history={[]} today={new Date(2026, 11, 12)} />);
+    expect(screen.getByRole('button', { name: 'CSVダウンロード' })).toBeDisabled();
   });
 
   it('表示する日数は lastNDays と一致する', () => {
