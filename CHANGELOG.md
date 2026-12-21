@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.6.0...pomodoro-timer-v0.7.0) (2026-12-21)
+
+
+### 新機能
+
+* セッション履歴をCSVエクスポートできるようにする ([#38](https://github.com/kitta81/pomodoro-timer/issues/38)) ([604048c](https://github.com/kitta81/pomodoro-timer/commit/604048ce2ce1a7578c66bcb1490e79e8a45ae62c))
+
 ## [0.6.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.5.0...pomodoro-timer-v0.6.0) (2026-12-20)
 
 
