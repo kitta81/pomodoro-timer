@@ -25,6 +25,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        monthlyFocusSeconds={300 * 60}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -44,6 +45,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        monthlyFocusSeconds={300 * 60}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -62,6 +64,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        monthlyFocusSeconds={300 * 60}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -73,6 +76,25 @@ describe('SessionStats', () => {
     expect(screen.getByText('2h 30min')).toBeInTheDocument();
   });
 
+  it('月間合計の集中時間を漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        monthlyFocusSeconds={300 * 60}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('コンゲツ')).toBeInTheDocument();
+    expect(screen.getByText('5h 0min')).toBeInTheDocument();
+  });
+
   it('リセットボタンを押すと onResetTotals が呼ばれる', async () => {
     const user = userEvent.setup();
     const onResetTotals = vi.fn();
@@ -82,6 +104,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        monthlyFocusSeconds={300 * 60}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -99,6 +122,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={75 * 60}
         weeklyFocusSeconds={150 * 60}
+        monthlyFocusSeconds={300 * 60}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -117,6 +141,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={225 * 60}
         todayFocusSeconds={225 * 60}
         weeklyFocusSeconds={225 * 60}
+        monthlyFocusSeconds={300 * 60}
         cycleFocusSessions={1}
         todaySessions={9}
         dailyGoalSessions={8}
@@ -133,6 +158,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={0}
         todayFocusSeconds={0}
         weeklyFocusSeconds={0}
+        monthlyFocusSeconds={300 * 60}
         cycleFocusSessions={0}
         todaySessions={0}
         dailyGoalSessions={0}
