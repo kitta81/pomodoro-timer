@@ -68,7 +68,7 @@ export interface PersistedPomodoro {
   sound: SoundSettings;
   /** 1日の目標セッション数。変更してもタイマーはリセットしないため settings とは分ける */
   dailyGoalSessions: number;
-  /** 日別の集中セッション記録（過去14日分まで） */
+  /** 日別の集中セッション記録（過去31日分まで） */
   history: HistoryDay[];
   totalFocusSessions: number;
   totalFocusSeconds: number;

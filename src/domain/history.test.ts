@@ -11,6 +11,7 @@ import {
   todayFocusSeconds,
   todaySessions,
   weeklyFocusSeconds,
+  monthlyFocusSeconds,
   type HistoryDay,
 } from './history';
 
@@ -69,15 +70,15 @@ describe('recordFocusSession', () => {
     ]);
   });
 
-  it('14日より古い記録は残さない', () => {
-    const date = new Date(2026, 11, 14, 10, 0);
+  it('31日より古い記録は残さない', () => {
+    const date = new Date(2026, 11, 31, 10, 0);
     const history = [
-      { date: '2026-11-29', sessions: 1, focusSeconds: 1500 },
       { date: '2026-11-30', sessions: 1, focusSeconds: 1500 },
       { date: '2026-12-01', sessions: 1, focusSeconds: 1500 },
     ];
     const result = recordFocusSession(history, date, 1500);
-    expect(result.map((d) => d.date)).toEqual(['2026-12-01', '2026-12-14']);
+    // 31日ある月の初日は月末でも残り、それより前は残らない
+    expect(result.map((d) => d.date)).toEqual(['2026-12-01', '2026-12-31']);
   });
 
   it('元の配列を変更しない', () => {
@@ -190,8 +191,35 @@ describe('isValidHistory', () => {
 });
 
 describe('HISTORY_RETENTION_DAYS', () => {
-  it('14日分を保持する', () => {
-    expect(HISTORY_RETENTION_DAYS).toBe(14);
+  it('31日分を保持する', () => {
+    expect(HISTORY_RETENTION_DAYS).toBe(31);
+  });
+});
+
+describe('monthlyFocusSeconds', () => {
+  it('今月1日から今日までの集中時間を合計する', () => {
+    const history = [
+      { date: '2026-12-01', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-23', sessions: 1, focusSeconds: 1500 },
+    ];
+    expect(monthlyFocusSeconds(history, new Date(2026, 11, 23, 18, 0))).toBe(6000);
+  });
+
+  it('先月と未来日（今月の今日より後）の記録は合計に含めない', () => {
+    const history = [
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-23', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-24', sessions: 1, focusSeconds: 1500 },
+      { date: '2027-01-01', sessions: 1, focusSeconds: 1500 },
+    ];
+    expect(monthlyFocusSeconds(history, new Date(2026, 11, 23, 18, 0))).toBe(1500);
+  });
+
+  it('今月の記録がなければ0を返す', () => {
+    const history = [{ date: '2026-11-30', sessions: 1, focusSeconds: 1500 }];
+    expect(monthlyFocusSeconds(history, new Date(2026, 11, 23))).toBe(0);
+    expect(monthlyFocusSeconds([], new Date(2026, 11, 23))).toBe(0);
   });
 });
 
