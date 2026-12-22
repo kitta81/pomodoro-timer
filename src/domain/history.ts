@@ -2,8 +2,8 @@ import type { HistoryDay } from './types';
 
 export type { HistoryDay } from './types';
 
-/** 日別の履歴を保持する日数 */
-export const HISTORY_RETENTION_DAYS = 14;
+/** 日別の履歴を保持する日数。月間合計のため、31日ある月の初日が月末でも残る31日分 */
+export const HISTORY_RETENTION_DAYS = 31;
 
 /** グラフに表示する日数 */
 export const HISTORY_GRAPH_DAYS = 7;
@@ -62,7 +62,7 @@ export function isValidHistory(value: unknown): value is HistoryDay[] {
   return Array.isArray(value) && value.every(isValidHistoryDay);
 }
 
-/** 集中セッションの完了を当日の履歴に記録する。古い記録は14日分だけ残す */
+/** 集中セッションの完了を当日の履歴に記録する。古い記録は31日分だけ残す */
 export function recordFocusSession(
   history: HistoryDay[],
   date: Date,
@@ -107,6 +107,15 @@ export function weeklyFocusSeconds(history: HistoryDay[], date: Date): number {
   );
   return history
     .filter((day) => day.date >= limit && day.date <= today)
+    .reduce((sum, day) => sum + day.focusSeconds, 0);
+}
+
+/** 今月1日から指定した日までの集中時間の合計（秒）を返す。先月と未来日の記録は含めない */
+export function monthlyFocusSeconds(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  const monthStart = `${today.slice(0, 7)}-01`;
+  return history
+    .filter((day) => day.date >= monthStart && day.date <= today)
     .reduce((sum, day) => sum + day.focusSeconds, 0);
 }
 

@@ -4,6 +4,7 @@ import {
   recordFocusSession,
   todayFocusSeconds,
   todaySessions,
+  monthlyFocusSeconds,
   weeklyFocusSeconds,
 } from '../domain/history';
 import {
@@ -138,6 +139,7 @@ export function usePomodoro() {
     todaySessions: todaySessions(history, new Date()),
     dailyGoalSessions,
     weeklyFocusSeconds: weeklyFocusSeconds(history, new Date()),
+    monthlyFocusSeconds: monthlyFocusSeconds(history, new Date()),
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
     start,
