@@ -128,7 +128,7 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.history).toEqual([]);
   });
 
-  it('v3の保存データは目標を既定値で補ってv4へ移行し、履歴と累計を保つ', () => {
+  it('v3の保存データは目標と最長集中セッションを既定値で補ってv5へ移行し、履歴と累計を保つ', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV3));
     const loaded = loadPersisted();
     expect(loaded.version).toBe(5);
