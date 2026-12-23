@@ -170,9 +170,7 @@ describe('usePomodoro', () => {
     act(() => result.current.updateSettings({ focusMinutes: 1 }));
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(60 * 1000));
-    expect(result.current.history).toEqual([
-      { date: '2026-12-12', sessions: 1, focusSeconds: 60 },
-    ]);
+    expect(result.current.history).toEqual([{ date: '2026-12-12', sessions: 1, focusSeconds: 60 }]);
   });
 
   it('スキップでは履歴に記録されない', () => {
