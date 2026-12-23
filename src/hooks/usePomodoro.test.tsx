@@ -315,4 +315,31 @@ describe('usePomodoro', () => {
     act(() => result.current.resetTotals());
     expect(result.current.longestFocusSeconds).toBe(0);
   });
+  it('保存された履歴でセッション回数の月間合計が表示される', () => {
+    vi.setSystemTime(new Date(2026, 11, 23, 18, 0));
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 5,
+        settings: {
+          focusMinutes: 25,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          sessionsBeforeLongBreak: 4,
+        },
+        sound: { enabled: true, volume: 55 },
+        dailyGoalSessions: 8,
+        history: [
+          { date: '2026-11-30', sessions: 5, focusSeconds: 7500 },
+          { date: '2026-12-01', sessions: 3, focusSeconds: 4500 },
+          { date: '2026-12-23', sessions: 4, focusSeconds: 6000 },
+        ],
+        totalFocusSessions: 12,
+        totalFocusSeconds: 18000,
+        longestFocusSeconds: 1500,
+      }),
+    );
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    expect(result.current.monthlySessions).toBe(7);
+  });
 });

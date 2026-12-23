@@ -27,6 +27,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -48,6 +49,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -68,6 +70,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -88,6 +91,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -108,6 +112,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -117,6 +122,27 @@ describe('SessionStats', () => {
     );
     expect(screen.getByText('サイチョウ')).toBeInTheDocument();
     expect(screen.getByText('50min')).toBeInTheDocument();
+  });
+
+  it('セッション回数の月間合計を漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        monthlyFocusSeconds={300 * 60}
+        longestFocusSeconds={50 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('コンゲツカイスウ')).toBeInTheDocument();
+    expect(screen.getByText('12カイ')).toBeInTheDocument();
   });
 
   it('リセットボタンを押すと onResetTotals が呼ばれる', async () => {
@@ -130,6 +156,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -149,6 +176,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={3}
         dailyGoalSessions={8}
@@ -169,6 +197,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={225 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={1}
         todaySessions={9}
         dailyGoalSessions={8}
@@ -187,6 +216,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={0}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
+        monthlySessions={12}
         cycleFocusSessions={0}
         todaySessions={0}
         dailyGoalSessions={0}

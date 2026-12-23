@@ -12,6 +12,7 @@ import {
   todaySessions,
   weeklyFocusSeconds,
   monthlyFocusSeconds,
+  monthlySessions,
   type HistoryDay,
 } from './history';
 
@@ -220,6 +221,33 @@ describe('monthlyFocusSeconds', () => {
     const history = [{ date: '2026-11-30', sessions: 1, focusSeconds: 1500 }];
     expect(monthlyFocusSeconds(history, new Date(2026, 11, 23))).toBe(0);
     expect(monthlyFocusSeconds([], new Date(2026, 11, 23))).toBe(0);
+  });
+});
+
+describe('monthlySessions', () => {
+  it('今月1日から今日までのセッション数を合計する', () => {
+    const history = [
+      { date: '2026-12-01', sessions: 3, focusSeconds: 4500 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-23', sessions: 4, focusSeconds: 6000 },
+    ];
+    expect(monthlySessions(history, new Date(2026, 11, 23, 18, 0))).toBe(9);
+  });
+
+  it('先月と未来日（今月の今日より後）の記録は合計に含めない', () => {
+    const history = [
+      { date: '2026-11-30', sessions: 5, focusSeconds: 7500 },
+      { date: '2026-12-23', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-24', sessions: 6, focusSeconds: 9000 },
+      { date: '2027-01-01', sessions: 7, focusSeconds: 10500 },
+    ];
+    expect(monthlySessions(history, new Date(2026, 11, 23, 18, 0))).toBe(2);
+  });
+
+  it('今月の記録がなければ0を返す', () => {
+    const history = [{ date: '2026-11-30', sessions: 5, focusSeconds: 7500 }];
+    expect(monthlySessions(history, new Date(2026, 11, 23))).toBe(0);
+    expect(monthlySessions([], new Date(2026, 11, 23))).toBe(0);
   });
 });
 
