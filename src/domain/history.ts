@@ -119,6 +119,15 @@ export function monthlyFocusSeconds(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.focusSeconds, 0);
 }
 
+/** 今月1日から指定した日までの完了セッション数の合計を返す。先月と未来日の記録は含めない */
+export function monthlySessions(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  const monthStart = `${today.slice(0, 7)}-01`;
+  return history
+    .filter((day) => day.date >= monthStart && day.date <= today)
+    .reduce((sum, day) => sum + day.sessions, 0);
+}
+
 /** CSVのヘッダー行 */
 const HISTORY_CSV_HEADER = '日付,セッション数,集中時間（秒）,集中時間（分）';
 
