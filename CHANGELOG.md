@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.8.0...pomodoro-timer-v0.9.0) (2026-12-23)
+
+
+### 新機能
+
+* セッション回数の月間合計を統計画面に表示する ([#47](https://github.com/kitta81/pomodoro-timer/issues/47)) ([201973f](https://github.com/kitta81/pomodoro-timer/commit/201973fd9fe57bcce717086c053f502ffd4f0d84))
+* 最長集中セッションを統計画面に表示する ([#44](https://github.com/kitta81/pomodoro-timer/issues/44)) ([6dcded2](https://github.com/kitta81/pomodoro-timer/commit/6dcded22e1aa35a66a2c3ab7e8ceba761cc5152e))
+
 ## [0.8.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.7.0...pomodoro-timer-v0.8.0) (2026-12-22)
 
 
