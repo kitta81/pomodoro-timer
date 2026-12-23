@@ -31,6 +31,7 @@ export function usePomodoro() {
   const [sound, setSoundState] = useState<SoundSettings>(persisted.sound);
   const [history, setHistory] = useState<HistoryDay[]>(persisted.history);
   const [dailyGoalSessions, setDailyGoalSessions] = useState(persisted.dailyGoalSessions);
+  const [longestFocusSeconds, setLongestFocusSeconds] = useState(persisted.longestFocusSeconds);
   const [state, setState] = useState<PomodoroState>(() =>
     createTimer(persisted.settings, {
       totalFocusSessions: persisted.totalFocusSessions,
@@ -63,6 +64,7 @@ export function usePomodoro() {
       const now = new Date();
       const duration = phaseDurationSeconds('focus', settingsRef.current);
       setHistory((prevHistory) => recordFocusSession(prevHistory, now, duration));
+      setLongestFocusSeconds((prevLongest) => Math.max(prevLongest, duration));
     } else if (prev.phase !== 'focus' && state.phase === 'focus' && prev.status === 'running') {
       play('toast');
     }
@@ -87,8 +89,17 @@ export function usePomodoro() {
       history,
       totalFocusSessions: state.totalFocusSessions,
       totalFocusSeconds: state.totalFocusSeconds,
+      longestFocusSeconds,
     });
-  }, [settings, sound, dailyGoalSessions, history, state.totalFocusSessions, state.totalFocusSeconds]);
+  }, [
+    settings,
+    sound,
+    dailyGoalSessions,
+    history,
+    state.totalFocusSessions,
+    state.totalFocusSeconds,
+    longestFocusSeconds,
+  ]);
 
   const start = () => setState((prev) => startTimer(prev));
   const pause = () => setState((prev) => pauseTimer(prev));
@@ -123,6 +134,7 @@ export function usePomodoro() {
 
   const resetTotals = () => {
     setHistory([]);
+    setLongestFocusSeconds(0);
     setState((prev) => ({
       ...prev,
       totalFocusSessions: 0,
@@ -140,6 +152,7 @@ export function usePomodoro() {
     dailyGoalSessions,
     weeklyFocusSeconds: weeklyFocusSeconds(history, new Date()),
     monthlyFocusSeconds: monthlyFocusSeconds(history, new Date()),
+    longestFocusSeconds,
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
     start,

@@ -19,6 +19,8 @@ interface SessionStatsProps {
   weeklyFocusSeconds: number;
   /** 今月1日から今日までの集中時間の合計（秒） */
   monthlyFocusSeconds: number;
+  /** これまでに完了した集中セッションのうち最も長かった1回の長さ（秒） */
+  longestFocusSeconds: number;
   cycleFocusSessions: number;
   /** 今日完了したセッション数 */
   todaySessions: number;
@@ -34,6 +36,7 @@ export default function SessionStats({
   todayFocusSeconds,
   weeklyFocusSeconds,
   monthlyFocusSeconds,
+  longestFocusSeconds,
   cycleFocusSessions,
   todaySessions,
   dailyGoalSessions,
@@ -56,6 +59,7 @@ export default function SessionStats({
           { label: 'キョウ', value: formatTotalTime(todayFocusSeconds) },
           { label: '1シュウカン', value: formatTotalTime(weeklyFocusSeconds) },
           { label: 'コンゲツ', value: formatTotalTime(monthlyFocusSeconds) },
+          { label: 'サイチョウ', value: formatTotalTime(longestFocusSeconds) },
           { label: 'モクヒョウ', value: goalValue },
           {
             label: 'サイクル',
