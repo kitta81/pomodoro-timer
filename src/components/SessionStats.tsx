@@ -62,8 +62,8 @@ export default function SessionStats({
           { label: 'キョウ', value: formatTotalTime(todayFocusSeconds) },
           { label: '1シュウカン', value: formatTotalTime(weeklyFocusSeconds) },
           { label: 'コンゲツ', value: formatTotalTime(monthlyFocusSeconds) },
-          { label: 'サイチョウ', value: formatTotalTime(longestFocusSeconds) },
           { label: 'コンゲツカイスウ', value: `${monthlySessions}カイ` },
+          { label: 'サイチョウ', value: formatTotalTime(longestFocusSeconds) },
           { label: 'モクヒョウ', value: goalValue },
           {
             label: 'サイクル',
