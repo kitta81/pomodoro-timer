@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSound } from '@bruceblay/materia-ui';
 import {
+  recordBreakSession,
   recordFocusSession,
   todayFocusSeconds,
   todaySessions,
+  monthlyBreakSeconds,
   monthlyFocusSeconds,
   monthlySessions,
   weeklyDailyAverageFocusSeconds,
@@ -46,6 +48,12 @@ export function usePomodoro() {
     settingsRef.current = settings;
   }, [settings]);
   const previousRef = useRef(state);
+  // インターバルの中でも最新の状態を追うための鏡。休憩の自然な完了
+  // （残り1秒からの遷移）をスキップと区別するために使う
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   // 実行中は1秒ごとに進める
   useEffect(() => {
@@ -53,7 +61,14 @@ export function usePomodoro() {
       return undefined;
     }
     const id = window.setInterval(() => {
-      setState((prev) => tick(prev, settingsRef.current));
+      const prev = stateRef.current;
+      const next = tick(prev, settingsRef.current);
+      stateRef.current = next;
+      if (prev.phase !== 'focus' && next.phase === 'focus' && prev.remainingSeconds <= 1) {
+        const duration = phaseDurationSeconds(prev.phase, settingsRef.current);
+        setHistory((prevHistory) => recordBreakSession(prevHistory, new Date(), duration));
+      }
+      setState(next);
     }, 1000);
     return () => window.clearInterval(id);
   }, [state.status]);
@@ -158,6 +173,7 @@ export function usePomodoro() {
     monthlyFocusSeconds: monthlyFocusSeconds(history, now),
     longestFocusSeconds,
     monthlySessions: monthlySessions(history, now),
+    monthlyBreakSeconds: monthlyBreakSeconds(history, now),
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
     start,
