@@ -110,6 +110,11 @@ export function weeklyFocusSeconds(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.focusSeconds, 0);
 }
 
+/** 今日を含む過去7日分の1日平均集中時間（秒、四捨五入）を返す。記録のない日も0として含める */
+export function weeklyDailyAverageFocusSeconds(history: HistoryDay[], date: Date): number {
+  return Math.round(weeklyFocusSeconds(history, date) / WEEKLY_TOTAL_DAYS);
+}
+
 /** 今月1日から指定した日までの集中時間の合計（秒）を返す。先月と未来日の記録は含めない */
 export function monthlyFocusSeconds(history: HistoryDay[], date: Date): number {
   const today = toDateString(date);
