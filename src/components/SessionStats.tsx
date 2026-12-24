@@ -33,6 +33,8 @@ interface SessionStatsProps {
   /** 1日の目標セッション数 */
   dailyGoalSessions: number;
   sessionsBeforeLongBreak: number;
+  /** 曜日別の集中時間合計（秒、日曜始まりの7要素） */
+  weekdayFocusSeconds: number[];
   onResetTotals: () => void;
 }
 
@@ -50,6 +52,7 @@ export default function SessionStats({
   todaySessions,
   dailyGoalSessions,
   sessionsBeforeLongBreak,
+  weekdayFocusSeconds,
   onResetTotals,
 }: SessionStatsProps) {
   const goalPercent =
@@ -78,6 +81,12 @@ export default function SessionStats({
             value: `${cycleFocusSessions}/${sessionsBeforeLongBreak}`,
           },
         ]}
+      />
+      <Counter
+        items={['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((label, index) => ({
+          label,
+          value: formatTotalTime(weekdayFocusSeconds[index] ?? 0),
+        }))}
       />
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <Button variant="ghost" size="sm" onClick={onResetTotals}>

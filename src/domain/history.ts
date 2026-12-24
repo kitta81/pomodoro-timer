@@ -184,6 +184,21 @@ export function monthlyBreakSeconds(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.breakSeconds, 0);
 }
 
+/** 保持している履歴から曜日別の集中時間合計（秒、日曜始まりの7要素）を返す。未来日は含めない */
+export function weekdayFocusSeconds(history: HistoryDay[], date: Date): number[] {
+  const today = toDateString(date);
+  const totals = [0, 0, 0, 0, 0, 0, 0];
+  for (const day of history) {
+    if (day.date > today) {
+      continue;
+    }
+    const [year, month, dayOfMonth] = day.date.split('-').map(Number);
+    const weekday = new Date(year, month - 1, dayOfMonth, 12).getDay();
+    totals[weekday] += day.focusSeconds;
+  }
+  return totals;
+}
+
 /** CSVのヘッダー行 */
 const HISTORY_CSV_HEADER = '日付,セッション数,集中時間（秒）,集中時間（分）,休憩時間（秒）,休憩時間（分）';
 
