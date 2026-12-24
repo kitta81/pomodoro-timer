@@ -289,6 +289,7 @@ describe('usePomodoro', () => {
     );
     const { result } = renderHook(() => usePomodoro(), { wrapper });
     expect(result.current.weeklyFocusSeconds).toBe(4500);
+    expect(result.current.weeklyDailyAverageFocusSeconds).toBe(643);
   });
   it('集中が終わると最長集中セッションが記録され、短いセッションでは下がらない', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
