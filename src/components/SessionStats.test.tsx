@@ -34,7 +34,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -59,7 +59,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -83,7 +83,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -107,7 +107,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -131,7 +131,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -155,7 +155,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -179,7 +179,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -203,7 +203,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -227,15 +227,15 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
     expect(screen.getByText('Sun')).toBeInTheDocument();
     expect(screen.getByText('Mon')).toBeInTheDocument();
     expect(screen.getByText('Sat')).toBeInTheDocument();
-    expect(screen.getByText('50min')).toBeInTheDocument();
-    expect(screen.getByText('10min')).toBeInTheDocument();
+    expect(screen.getByText('22min')).toBeInTheDocument();
+    expect(screen.getByText('33min')).toBeInTheDocument();
   });
 
   it('リセットボタンを押すと onResetTotals が呼ばれる', async () => {
@@ -256,7 +256,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={onResetTotals}
       />,
     );
@@ -279,7 +279,7 @@ describe('SessionStats', () => {
         todaySessions={3}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -303,7 +303,7 @@ describe('SessionStats', () => {
         todaySessions={9}
         dailyGoalSessions={8}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
@@ -325,7 +325,7 @@ describe('SessionStats', () => {
         todaySessions={0}
         dailyGoalSessions={0}
         sessionsBeforeLongBreak={4}
-        weekdayFocusSeconds={[25 * 60, 50 * 60, 0, 0, 0, 0, 10 * 60]}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
         onResetTotals={() => undefined}
       />,
     );
