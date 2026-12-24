@@ -36,7 +36,7 @@ export function usePomodoro() {
   const [history, setHistory] = useState<HistoryDay[]>(persisted.history);
   const [dailyGoalSessions, setDailyGoalSessions] = useState(persisted.dailyGoalSessions);
   const [longestFocusSeconds, setLongestFocusSeconds] = useState(persisted.longestFocusSeconds);
-  const [state, setState] = useState<PomodoroState>(() =>
+  const [state, setStateInternal] = useState<PomodoroState>(() =>
     createTimer(persisted.settings, {
       totalFocusSessions: persisted.totalFocusSessions,
       totalFocusSeconds: persisted.totalFocusSeconds,
@@ -51,9 +51,14 @@ export function usePomodoro() {
   // インターバルの中でも最新の状態を追うための鏡。休憩の自然な完了
   // （残り1秒からの遷移）をスキップと区別するために使う
   const stateRef = useRef(state);
-  useEffect(() => {
-    stateRef.current = state;
-  }, [state]);
+  // 状態更新と同時に鏡も同期的に更新し、操作直後のティックで古い状態を参照しないようにする
+  const setState = (updater: PomodoroState | ((prev: PomodoroState) => PomodoroState)) => {
+    setStateInternal((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      stateRef.current = next;
+      return next;
+    });
+  };
 
   // 実行中は1秒ごとに進める
   useEffect(() => {
@@ -66,7 +71,8 @@ export function usePomodoro() {
       stateRef.current = next;
       if (prev.phase !== 'focus' && next.phase === 'focus' && prev.remainingSeconds <= 1) {
         const duration = phaseDurationSeconds(prev.phase, settingsRef.current);
-        setHistory((prevHistory) => recordBreakSession(prevHistory, new Date(), duration));
+        const now = new Date();
+        setHistory((prevHistory) => recordBreakSession(prevHistory, now, duration));
       }
       setState(next);
     }, 1000);

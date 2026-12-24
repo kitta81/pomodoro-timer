@@ -69,7 +69,7 @@ function parseHistoryDay(value: unknown, requireBreakSeconds: boolean): HistoryD
 
 /** 保存データの履歴が正しい形か検証する */
 export function isValidHistory(value: unknown): value is HistoryDay[] {
-  return Array.isArray(value) && value.every((day) => parseHistoryDay(day, true) !== null);
+  return Array.isArray(value) && (value as unknown[]).every((day) => parseHistoryDay(day, true) !== null);
 }
 
 /**
@@ -80,8 +80,8 @@ export function migrateLegacyHistory(value: unknown): HistoryDay[] | null {
   if (!Array.isArray(value)) {
     return null;
   }
-  const migrated = value.map((day) => parseHistoryDay(day, false));
-  return migrated.every((day) => day !== null) ? migrated : null;
+  const migrated = (value as unknown[]).map((day) => parseHistoryDay(day, false));
+  return migrated.every((day): day is HistoryDay => day !== null) ? migrated : null;
 }
 
 /** 集中セッションの完了を当日の履歴に記録する。古い記録は31日分だけ残す */
