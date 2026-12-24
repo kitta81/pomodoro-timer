@@ -42,24 +42,46 @@ export function weekdayLabel(dateString: string): string {
   return WEEKDAY_LABELS[new Date(year, month - 1, day, 12).getDay()];
 }
 
-function isValidHistoryDay(value: unknown): value is HistoryDay {
+/** 履歴1日分を検証して取り出す。不正なら null。休憩時間は必須でない場合0で補う */
+function parseHistoryDay(value: unknown, requireBreakSeconds: boolean): HistoryDay | null {
   if (typeof value !== 'object' || value === null) {
-    return false;
+    return null;
   }
   const day = value as Record<string, unknown>;
-  const validCount = (v: unknown): boolean =>
+  const validCount = (v: unknown): v is number =>
     typeof v === 'number' && Number.isInteger(v) && v >= 0;
-  return (
-    typeof day['date'] === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(day['date']) &&
-    validCount(day['sessions']) &&
-    validCount(day['focusSeconds'])
-  );
+  if (
+    typeof day['date'] !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(day['date']) ||
+    !validCount(day['sessions']) ||
+    !validCount(day['focusSeconds']) ||
+    (requireBreakSeconds && !validCount(day['breakSeconds']))
+  ) {
+    return null;
+  }
+  return {
+    date: day['date'],
+    sessions: day['sessions'],
+    focusSeconds: day['focusSeconds'],
+    breakSeconds: validCount(day['breakSeconds']) ? day['breakSeconds'] : 0,
+  };
 }
 
 /** 保存データの履歴が正しい形か検証する */
 export function isValidHistory(value: unknown): value is HistoryDay[] {
-  return Array.isArray(value) && value.every(isValidHistoryDay);
+  return Array.isArray(value) && (value as unknown[]).every((day) => parseHistoryDay(day, true) !== null);
+}
+
+/**
+ * v5以前の履歴（休憩時間なし）をv6の形へ移行する。
+ * 正しい形でなければ null を返す（呼び出し側で空の履歴にする）
+ */
+export function migrateLegacyHistory(value: unknown): HistoryDay[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const migrated = (value as unknown[]).map((day) => parseHistoryDay(day, false));
+  return migrated.every((day): day is HistoryDay => day !== null) ? migrated : null;
 }
 
 /** 集中セッションの完了を当日の履歴に記録する。古い記録は31日分だけ残す */
@@ -78,7 +100,27 @@ export function recordFocusSession(
           ? { ...day, sessions: day.sessions + 1, focusSeconds: day.focusSeconds + focusSeconds }
           : day,
       )
-    : [...history, { date: today, sessions: 1, focusSeconds }];
+    : [...history, { date: today, sessions: 1, focusSeconds, breakSeconds: 0 }];
+  return updated
+    .filter((day) => day.date >= cutoffString)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/** 休憩の完了を当日の履歴に記録する。古い記録は31日分だけ残す */
+export function recordBreakSession(
+  history: HistoryDay[],
+  date: Date,
+  breakSeconds: number,
+): HistoryDay[] {
+  const today = toDateString(date);
+  const cutoff = new Date(date);
+  cutoff.setDate(cutoff.getDate() - (HISTORY_RETENTION_DAYS - 1));
+  const cutoffString = toDateString(cutoff);
+  const updated = history.some((day) => day.date === today)
+    ? history.map((day) =>
+        day.date === today ? { ...day, breakSeconds: day.breakSeconds + breakSeconds } : day,
+      )
+    : [...history, { date: today, sessions: 0, focusSeconds: 0, breakSeconds }];
   return updated
     .filter((day) => day.date >= cutoffString)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -133,8 +175,17 @@ export function monthlySessions(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.sessions, 0);
 }
 
+/** 今月1日から指定した日までの休憩時間の合計（秒）を返す。先月と未来日の記録は含めない */
+export function monthlyBreakSeconds(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  const monthStart = `${today.slice(0, 7)}-01`;
+  return history
+    .filter((day) => day.date >= monthStart && day.date <= today)
+    .reduce((sum, day) => sum + day.breakSeconds, 0);
+}
+
 /** CSVのヘッダー行 */
-const HISTORY_CSV_HEADER = '日付,セッション数,集中時間（秒）,集中時間（分）';
+const HISTORY_CSV_HEADER = '日付,セッション数,集中時間（秒）,集中時間（分）,休憩時間（秒）,休憩時間（分）';
 
 /**
  * 日別履歴をCSV文字列にする。日付の古い順に並べ、集中時間（分）は小数第2位まで。
@@ -146,7 +197,8 @@ export function historyToCsv(history: HistoryDay[]): string {
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .map((day) => {
       const focusMinutes = Math.round((day.focusSeconds / 60) * 100) / 100;
-      return `${day.date},${day.sessions},${day.focusSeconds},${focusMinutes}`;
+      const breakMinutes = Math.round((day.breakSeconds / 60) * 100) / 100;
+      return `${day.date},${day.sessions},${day.focusSeconds},${focusMinutes},${day.breakSeconds},${breakMinutes}`;
     });
   return `\uFEFF${[HISTORY_CSV_HEADER, ...rows].join('\r\n')}\r\n`;
 }
@@ -158,7 +210,7 @@ export function lastNDays(history: HistoryDay[], days: number, todayString: stri
   for (let i = days - 1; i >= 0; i--) {
     const date = addDays(todayString, -i);
     const found = byDate.get(date);
-    result.push(found ?? { date, sessions: 0, focusSeconds: 0 });
+    result.push(found ?? { date, sessions: 0, focusSeconds: 0, breakSeconds: 0 });
   }
   return result;
 }

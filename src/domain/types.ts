@@ -44,6 +44,8 @@ export interface HistoryDay {
   sessions: number;
   /** その日の集中時間の合計（秒） */
   focusSeconds: number;
+  /** その日に完了した休憩時間の合計（秒） */
+  breakSeconds: number;
 }
 
 /** タイマーの状態（実行中の状態はセッション内のみで、永続化しない） */
@@ -61,9 +63,9 @@ export interface PomodoroState {
   limitBreak: boolean;
 }
 
-/** localStorage に保存する内容（スキーマ v5） */
+/** localStorage に保存する内容（スキーマ v6） */
 export interface PersistedPomodoro {
-  version: 5;
+  version: 6;
   settings: TimerSettings;
   sound: SoundSettings;
   /** 1日の目標セッション数。変更してもタイマーはリセットしないため settings とは分ける */
