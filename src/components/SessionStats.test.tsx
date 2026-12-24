@@ -25,6 +25,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -47,6 +48,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -68,6 +70,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -82,6 +85,28 @@ describe('SessionStats', () => {
     expect(screen.getByText('2h 30min')).toBeInTheDocument();
   });
 
+  it('直近7日間の1日平均集中時間を漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        monthlyFocusSeconds={300 * 60}
+        longestFocusSeconds={50 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('7ニチヘイキン')).toBeInTheDocument();
+    expect(screen.getByText('21min')).toBeInTheDocument();
+  });
+
   it('月間合計の集中時間を漢字を使わないラベルで表示する', () => {
     render(
       <SessionStats
@@ -89,6 +114,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -110,6 +136,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -131,6 +158,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -154,6 +182,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={25 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -174,6 +203,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={90 * 60}
         todayFocusSeconds={75 * 60}
         weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -195,6 +225,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={225 * 60}
         todayFocusSeconds={225 * 60}
         weeklyFocusSeconds={225 * 60}
+        weeklyDailyAverageFocusSeconds={32 * 60}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
@@ -214,6 +245,7 @@ describe('SessionStats', () => {
         totalFocusSeconds={0}
         todayFocusSeconds={0}
         weeklyFocusSeconds={0}
+        weeklyDailyAverageFocusSeconds={0}
         monthlyFocusSeconds={300 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}

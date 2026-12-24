@@ -6,6 +6,7 @@ import {
   todaySessions,
   monthlyFocusSeconds,
   monthlySessions,
+  weeklyDailyAverageFocusSeconds,
   weeklyFocusSeconds,
 } from '../domain/history';
 import {
@@ -143,18 +144,20 @@ export function usePomodoro() {
     }));
   };
 
+  const now = new Date();
   return {
     state,
     settings,
     sound,
     history,
-    todayFocusSeconds: todayFocusSeconds(history, new Date()),
-    todaySessions: todaySessions(history, new Date()),
+    todayFocusSeconds: todayFocusSeconds(history, now),
+    todaySessions: todaySessions(history, now),
     dailyGoalSessions,
-    weeklyFocusSeconds: weeklyFocusSeconds(history, new Date()),
-    monthlyFocusSeconds: monthlyFocusSeconds(history, new Date()),
+    weeklyFocusSeconds: weeklyFocusSeconds(history, now),
+    weeklyDailyAverageFocusSeconds: weeklyDailyAverageFocusSeconds(history, now),
+    monthlyFocusSeconds: monthlyFocusSeconds(history, now),
     longestFocusSeconds,
-    monthlySessions: monthlySessions(history, new Date()),
+    monthlySessions: monthlySessions(history, now),
     elapsed: elapsedSeconds(state, settings),
     duration: phaseDurationSeconds(state.phase, settings),
     start,

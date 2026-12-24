@@ -11,6 +11,7 @@ import {
   todayFocusSeconds,
   todaySessions,
   weeklyFocusSeconds,
+  weeklyDailyAverageFocusSeconds,
   monthlyFocusSeconds,
   monthlySessions,
   type HistoryDay,
@@ -298,5 +299,24 @@ describe('todaySessions', () => {
 
   it('今日の記録がなければ0を返す', () => {
     expect(todaySessions([], new Date(2026, 11, 13))).toBe(0);
+  });
+});
+
+describe('weeklyDailyAverageFocusSeconds', () => {
+  it('今日を含む過去7日分の合計を7で割る（記録のない日も0として含める）', () => {
+    const history = [
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500 },
+    ];
+    // 合計4500秒 / 7 = 642.857... -> 643秒に四捨五入
+    expect(weeklyDailyAverageFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(643);
+  });
+  it('7日より前と未来日の記録は含めず、記録がなければ0', () => {
+    const history = [
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500 },
+    ];
+    expect(weeklyDailyAverageFocusSeconds(history, new Date(2026, 11, 13))).toBe(0);
+    expect(weeklyDailyAverageFocusSeconds([], new Date(2026, 11, 13))).toBe(0);
   });
 });
