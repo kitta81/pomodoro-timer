@@ -238,6 +238,30 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.longestFocusSeconds).toBe(0);
   });
 
+  it('v5の各項目が不正なときは既定値で補ってv6へ移行する', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 5,
+        dailyGoalSessions: 0,
+        settings: { ...saved.settings, focusMinutes: 0 },
+        sound: { enabled: true, volume: 150 },
+        history: [{ date: '2026/12/12', sessions: 2, focusSeconds: 3000 }],
+        totalFocusSessions: -1,
+        totalFocusSeconds: -1,
+        longestFocusSeconds: -1,
+      }),
+    );
+    const loaded = loadPersisted();
+    expect(loaded.version).toBe(6);
+    expect(loaded.settings).toEqual(DEFAULT_PERSISTED.settings);
+    expect(loaded.sound).toEqual(DEFAULT_SOUND);
+    expect(loaded.dailyGoalSessions).toBe(DEFAULT_PERSISTED.dailyGoalSessions);
+    expect(loaded.history).toEqual([]);
+    expect(loaded.totalFocusSessions).toBe(0);
+    expect(loaded.longestFocusSeconds).toBe(0);
+  });
+
   it('最長集中セッションが負の数のときは0にする', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, longestFocusSeconds: -1 }));
     expect(loadPersisted().longestFocusSeconds).toBe(0);

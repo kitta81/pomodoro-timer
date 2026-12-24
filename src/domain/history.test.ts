@@ -14,6 +14,7 @@ import {
   weeklyDailyAverageFocusSeconds,
   monthlyFocusSeconds,
   monthlySessions,
+  migrateLegacyHistory,
   monthlyBreakSeconds,
   recordBreakSession,
   type HistoryDay,
@@ -356,5 +357,34 @@ describe('monthlyBreakSeconds', () => {
     ];
     expect(monthlyBreakSeconds(history, new Date(2026, 11, 23))).toBe(0);
     expect(monthlyBreakSeconds([], new Date(2026, 11, 23))).toBe(0);
+  });
+});
+
+describe('migrateLegacyHistory', () => {
+  it('休憩時間のない旧形式に0を補う', () => {
+    expect(migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000 }])).toEqual([
+      { date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
+    ]);
+  });
+  it('休憩時間があれば保つ', () => {
+    expect(
+      migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 600 }]),
+    ).toEqual([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 600 }]);
+  });
+  it('不正な休憩時間は0に補う', () => {
+    expect(
+      migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: -1 }]),
+    ).toEqual([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 0 }]);
+  });
+  it('配列でない・要素が不正なものはnull', () => {
+    expect(migrateLegacyHistory(null)).toBeNull();
+    expect(migrateLegacyHistory([null])).toBeNull();
+    expect(migrateLegacyHistory([{ date: '2026/12/12', sessions: 2, focusSeconds: 3000 }])).toBeNull();
+    expect(migrateLegacyHistory([{ date: '2026-12-12', sessions: -1, focusSeconds: 3000 }])).toBeNull();
+    expect(migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: -1 }])).toBeNull();
+    expect(migrateLegacyHistory([{ date: 20261212, sessions: 2, focusSeconds: 3000 }])).toBeNull();
+    expect(isValidHistory([null])).toBe(false);
+    expect(isValidHistory([{ date: 20261212, sessions: 1, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
+    expect(isValidHistory([{ date: '2026-12-13', sessions: 1.5, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
   });
 });
