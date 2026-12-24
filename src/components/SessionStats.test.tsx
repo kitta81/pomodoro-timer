@@ -27,6 +27,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -50,6 +51,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -72,6 +74,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -94,6 +97,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -116,6 +120,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -129,6 +134,29 @@ describe('SessionStats', () => {
     expect(screen.getByText('5h 0min')).toBeInTheDocument();
   });
 
+  it('休憩時間の月間合計を漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
+        longestFocusSeconds={50 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('コンゲツブレイク')).toBeInTheDocument();
+    expect(screen.getByText('1h 0min')).toBeInTheDocument();
+  });
+
   it('最長集中セッションを漢字を使わないラベルで表示する', () => {
     render(
       <SessionStats
@@ -138,6 +166,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -160,6 +189,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -184,6 +214,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -205,6 +236,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -227,6 +259,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={225 * 60}
         weeklyDailyAverageFocusSeconds={32 * 60}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={1}
@@ -247,6 +280,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={0}
         weeklyDailyAverageFocusSeconds={0}
         monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
         monthlySessions={12}
         cycleFocusSessions={0}
