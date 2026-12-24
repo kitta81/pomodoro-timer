@@ -7,6 +7,7 @@ import {
   recordFocusSession,
   shortDateLabel,
   toDateString,
+  weekdayFocusSeconds,
   weekdayLabel,
   todayFocusSeconds,
   todaySessions,
@@ -386,5 +387,25 @@ describe('migrateLegacyHistory', () => {
     expect(isValidHistory([null])).toBe(false);
     expect(isValidHistory([{ date: 20261212, sessions: 1, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
     expect(isValidHistory([{ date: '2026-12-13', sessions: 1.5, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
+  });
+});
+
+describe('weekdayFocusSeconds', () => {
+  it('曜日ごとに集中時間を合計する（日曜始まり）', () => {
+    // 2026-12-06 Sun, 12-07 Mon, 12-13 Sun, 12-12 Sat
+    const history = [
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-07', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 600, breakSeconds: 0 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 900, breakSeconds: 0 },
+    ];
+    expect(weekdayFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toEqual([
+      2400, 3000, 0, 0, 0, 0, 600,
+    ]);
+  });
+  it('未来日の記録は含めず、記録がなければ全て0', () => {
+    const history = [{ date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    expect(weekdayFocusSeconds(history, new Date(2026, 11, 13))).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(weekdayFocusSeconds([], new Date(2026, 11, 13))).toEqual([0, 0, 0, 0, 0, 0, 0]);
   });
 });

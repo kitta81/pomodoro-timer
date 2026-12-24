@@ -290,6 +290,8 @@ describe('usePomodoro', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
     expect(result.current.weeklyFocusSeconds).toBe(4500);
     expect(result.current.weeklyDailyAverageFocusSeconds).toBe(643);
+    // 2026-12-13は日曜。7日前(12/6 Sun)1500秒+今日(Sun)1500秒、6日前(12/7 Mon)3000秒
+    expect(result.current.weekdayFocusSeconds).toEqual([3000, 3000, 0, 0, 0, 0, 0]);
   });
   it('集中が終わると最長集中セッションが記録され、短いセッションでは下がらない', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
