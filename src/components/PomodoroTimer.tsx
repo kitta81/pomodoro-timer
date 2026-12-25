@@ -71,6 +71,7 @@ export default function PomodoroTimer() {
     dailyGoalSessions,
     weeklyFocusSeconds,
     weeklyDailyAverageFocusSeconds,
+    weeklyBreakSessions,
     monthlyFocusSeconds,
     longestFocusSeconds,
     monthlySessions,
@@ -215,6 +216,7 @@ export default function PomodoroTimer() {
         todayFocusSeconds={todayFocusSeconds}
         weeklyFocusSeconds={weeklyFocusSeconds}
         weeklyDailyAverageFocusSeconds={weeklyDailyAverageFocusSeconds}
+        weeklyBreakSessions={weeklyBreakSessions}
         monthlyFocusSeconds={monthlyFocusSeconds}
         longestFocusSeconds={longestFocusSeconds}
         monthlySessions={monthlySessions}

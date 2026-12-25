@@ -140,7 +140,7 @@ describe('usePomodoro', () => {
       version: number;
       sound: { enabled: boolean; volume: number };
     };
-    expect(parsed.version).toBe(6);
+    expect(parsed.version).toBe(7);
     expect(parsed.sound).toEqual({ enabled: false, volume: 30 });
   });
 
@@ -170,7 +170,9 @@ describe('usePomodoro', () => {
     act(() => result.current.updateSettings({ focusMinutes: 1 }));
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(60 * 1000));
-    expect(result.current.history).toEqual([{ date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 0 }]);
+    expect(result.current.history).toEqual([
+      { date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
+    ]);
   });
 
   it('スキップでは履歴に記録されない', () => {
@@ -191,7 +193,7 @@ describe('usePomodoro', () => {
     unmount();
     const { result: reloaded } = renderHook(() => usePomodoro(), { wrapper });
     expect(reloaded.current.history).toEqual([
-      { date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
     ]);
   });
 
@@ -215,12 +217,22 @@ describe('usePomodoro', () => {
     act(() => vi.advanceTimersByTime(60 * 1000));
     const today = toDateString(new Date());
     expect(result.current.todayFocusSeconds).toBe(60);
-    expect(result.current.history).toEqual([{ date: today, sessions: 1, focusSeconds: 60, breakSeconds: 0 }]);
+    expect(result.current.history).toEqual([
+      { date: today, sessions: 1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
+    ]);
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed = JSON.parse(raw as string) as {
-      history: { date: string; sessions: number; focusSeconds: number; breakSeconds: number }[];
+      history: {
+        date: string;
+        sessions: number;
+        focusSeconds: number;
+        breakSeconds: number;
+        breakSessions: number;
+      }[];
     };
-    expect(parsed.history).toEqual([{ date: today, sessions: 1, focusSeconds: 60, breakSeconds: 0 }]);
+    expect(parsed.history).toEqual([
+      { date: today, sessions: 1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
+    ]);
   });
 
   it('スキップしても当日の履歴には記録されない', () => {
@@ -359,7 +371,7 @@ describe('usePomodoro', () => {
     expect(result.current.state.phase).toBe('focus');
     expect(result.current.monthlyBreakSeconds).toBe(60);
     expect(result.current.history).toEqual([
-      { date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 60 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 60, breakSessions: 1 },
     ]);
   });
 
@@ -376,7 +388,7 @@ describe('usePomodoro', () => {
     expect(result.current.state.phase).toBe('focus');
     expect(result.current.monthlyBreakSeconds).toBe(0);
     expect(result.current.history).toEqual([
-      { date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
     ]);
   });
 });

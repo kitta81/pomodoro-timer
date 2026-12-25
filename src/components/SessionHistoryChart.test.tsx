@@ -5,8 +5,8 @@ import { lastNDays, type HistoryDay } from '../domain/history';
 import SessionHistoryChart from './SessionHistoryChart';
 
 const history: HistoryDay[] = [
-  { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-  { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+  { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+  { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
 ];
 
 describe('SessionHistoryChart', () => {
@@ -53,6 +53,12 @@ describe('SessionHistoryChart', () => {
   it('表示する日数は lastNDays と一致する', () => {
     const days = lastNDays(history, 7, '2026-12-12');
     expect(days).toHaveLength(7);
-    expect(days[4]).toEqual({ date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 });
+    expect(days[4]).toEqual({
+      date: '2026-12-10',
+      sessions: 2,
+      focusSeconds: 3000,
+      breakSeconds: 0,
+      breakSessions: 0,
+    });
   });
 });
