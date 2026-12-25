@@ -18,6 +18,7 @@ import {
   migrateLegacyHistory,
   monthlyBreakSeconds,
   recordBreakSession,
+  weeklyBreakSessions,
   type HistoryDay,
 } from './history';
 
@@ -407,5 +408,38 @@ describe('weekdayFocusSeconds', () => {
     const history = [{ date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
     expect(weekdayFocusSeconds(history, new Date(2026, 11, 13))).toEqual([0, 0, 0, 0, 0, 0, 0]);
     expect(weekdayFocusSeconds([], new Date(2026, 11, 13))).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  });
+});
+
+describe('weeklyBreakSessions', () => {
+  it('今日を含む過去7日分の休憩回数を合計する', () => {
+    const history = [
+      { date: '2026-12-07', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 600, breakSessions: 2 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 900, breakSessions: 3 },
+    ];
+    expect(weeklyBreakSessions(history, new Date(2026, 11, 13, 18, 0))).toBe(6);
+  });
+
+  it('7日より前の記録と未来日の記録は合計に含めない', () => {
+    const history = [
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 5 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 7 },
+    ];
+    expect(weeklyBreakSessions(history, new Date(2026, 11, 13, 18, 0))).toBe(1);
+    expect(weeklyBreakSessions([], new Date(2026, 11, 13))).toBe(0);
+  });
+
+  it('休憩の完了を記録すると当日の休憩回数が増える', () => {
+    const history = [
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+    ];
+    expect(recordBreakSession(history, new Date(2026, 11, 13, 10, 0), 300)).toEqual([
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 600, breakSessions: 2 },
+    ]);
+    expect(recordBreakSession([], new Date(2026, 11, 13, 10, 0), 300)).toEqual([
+      { date: '2026-12-13', sessions: 0, focusSeconds: 0, breakSeconds: 300, breakSessions: 1 },
+    ]);
   });
 });
