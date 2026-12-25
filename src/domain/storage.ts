@@ -15,10 +15,10 @@ export { DEFAULT_SOUND } from './types';
 export const STORAGE_KEY = 'pomodoro-timer-state';
 
 /** 保存データのスキーマバージョン */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export const DEFAULT_PERSISTED: PersistedPomodoro = {
-  version: 7,
+  version: 8,
   settings: DEFAULT_SETTINGS,
   sound: DEFAULT_SOUND,
   dailyGoalSessions: DEFAULT_DAILY_GOAL_SESSIONS,
@@ -26,6 +26,7 @@ export const DEFAULT_PERSISTED: PersistedPomodoro = {
   totalFocusSessions: 0,
   totalFocusSeconds: 0,
   longestFocusSeconds: 0,
+  shortestFocusSeconds: 0,
 };
 
 function isValidSettings(value: unknown): value is TimerSettings {
@@ -67,10 +68,10 @@ function validDailyGoal(value: unknown): number {
     : DEFAULT_DAILY_GOAL_SESSIONS;
 }
 
-/** v1 の保存データを v7 へ移行する。サウンド設定と履歴と目標と最長集中セッションは既定値を補う */
+/** v1 の保存データを v8 へ移行する。サウンド設定と履歴と目標と最長集中セッションは既定値を補う */
 function migrateV1(data: Record<string, unknown>): PersistedPomodoro {
   return {
-    version: 7,
+    version: 8,
     settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
     sound: DEFAULT_SOUND,
     dailyGoalSessions: DEFAULT_DAILY_GOAL_SESSIONS,
@@ -78,15 +79,16 @@ function migrateV1(data: Record<string, unknown>): PersistedPomodoro {
     totalFocusSessions: validCount(data['totalFocusSessions']),
     totalFocusSeconds: validCount(data['totalFocusSeconds']),
     longestFocusSeconds: 0,
+    shortestFocusSeconds: 0,
   };
 }
 
 /**
- * v3 の保存データを v7 へ移行する。目標と最長集中セッションは既定値を補い、履歴は保つ
+ * v3 の保存データを v8 へ移行する。目標と最長集中セッションは既定値を補い、履歴は保つ
  */
 function migrateV3(data: Record<string, unknown>): PersistedPomodoro {
   return {
-    version: 7,
+    version: 8,
     settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
     sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
     dailyGoalSessions: DEFAULT_DAILY_GOAL_SESSIONS,
@@ -94,13 +96,14 @@ function migrateV3(data: Record<string, unknown>): PersistedPomodoro {
     totalFocusSessions: validCount(data['totalFocusSessions']),
     totalFocusSeconds: validCount(data['totalFocusSeconds']),
     longestFocusSeconds: 0,
+    shortestFocusSeconds: 0,
   };
 }
 
-/** v2 の保存データを v7 へ移行する。履歴は空、目標と最長集中セッションは既定値で補う */
+/** v2 の保存データを v8 へ移行する。履歴は空、目標と最長集中セッションは既定値で補う */
 function migrateV2(data: Record<string, unknown>): PersistedPomodoro {
   return {
-    version: 7,
+    version: 8,
     settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
     sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
     dailyGoalSessions: DEFAULT_DAILY_GOAL_SESSIONS,
@@ -108,13 +111,14 @@ function migrateV2(data: Record<string, unknown>): PersistedPomodoro {
     totalFocusSessions: validCount(data['totalFocusSessions']),
     totalFocusSeconds: validCount(data['totalFocusSeconds']),
     longestFocusSeconds: 0,
+    shortestFocusSeconds: 0,
   };
 }
 
-/** v4 の保存データを v7 へ移行する。最長集中セッションは既定値で補い、他は保つ */
+/** v4 の保存データを v8 へ移行する。最長集中セッションは既定値で補い、他は保つ */
 function migrateV4(data: Record<string, unknown>): PersistedPomodoro {
   return {
-    version: 7,
+    version: 8,
     settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
     sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
     dailyGoalSessions: validDailyGoal(data['dailyGoalSessions']),
@@ -122,13 +126,14 @@ function migrateV4(data: Record<string, unknown>): PersistedPomodoro {
     totalFocusSessions: validCount(data['totalFocusSessions']),
     totalFocusSeconds: validCount(data['totalFocusSeconds']),
     longestFocusSeconds: 0,
+    shortestFocusSeconds: 0,
   };
 }
 
-/** v5 の保存データを v7 へ移行する。休憩時間は0で補い、他は保つ */
+/** v5 の保存データを v8 へ移行する。休憩時間は0で補い、他は保つ */
 function migrateV5(data: Record<string, unknown>): PersistedPomodoro {
   return {
-    version: 7,
+    version: 8,
     settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
     sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
     dailyGoalSessions: validDailyGoal(data['dailyGoalSessions']),
@@ -136,13 +141,14 @@ function migrateV5(data: Record<string, unknown>): PersistedPomodoro {
     totalFocusSessions: validCount(data['totalFocusSessions']),
     totalFocusSeconds: validCount(data['totalFocusSeconds']),
     longestFocusSeconds: validCount(data['longestFocusSeconds']),
+    shortestFocusSeconds: 0,
   };
 }
 
-/** v6 の保存データを v7 へ移行する。休憩回数は0で補い、他は保つ */
+/** v6 の保存データを v8 へ移行する。休憩回数は0で補い、他は保つ */
 function migrateV6(data: Record<string, unknown>): PersistedPomodoro {
   return {
-    version: 7,
+    version: 8,
     settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
     sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
     dailyGoalSessions: validDailyGoal(data['dailyGoalSessions']),
@@ -150,6 +156,22 @@ function migrateV6(data: Record<string, unknown>): PersistedPomodoro {
     totalFocusSessions: validCount(data['totalFocusSessions']),
     totalFocusSeconds: validCount(data['totalFocusSeconds']),
     longestFocusSeconds: validCount(data['longestFocusSeconds']),
+    shortestFocusSeconds: 0,
+  };
+}
+
+/** v7 の保存データを v8 へ移行する。最短集中セッションは0で補い、他は保つ */
+function migrateV7(data: Record<string, unknown>): PersistedPomodoro {
+  return {
+    version: 8,
+    settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
+    sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
+    dailyGoalSessions: validDailyGoal(data['dailyGoalSessions']),
+    history: migrateLegacyHistory(data['history']) ?? [],
+    totalFocusSessions: validCount(data['totalFocusSessions']),
+    totalFocusSeconds: validCount(data['totalFocusSeconds']),
+    longestFocusSeconds: validCount(data['longestFocusSeconds']),
+    shortestFocusSeconds: 0,
   };
 }
 
@@ -183,11 +205,14 @@ export function loadPersisted(): PersistedPomodoro {
     if (data['version'] === 6) {
       return migrateV6(data);
     }
+    if (data['version'] === 7) {
+      return migrateV7(data);
+    }
     if (data['version'] !== SCHEMA_VERSION) {
       return DEFAULT_PERSISTED;
     }
     return {
-      version: 7,
+      version: 8,
       settings: isValidSettings(data['settings']) ? data['settings'] : DEFAULT_SETTINGS,
       sound: isValidSound(data['sound']) ? data['sound'] : DEFAULT_SOUND,
       dailyGoalSessions: validDailyGoal(data['dailyGoalSessions']),
@@ -195,6 +220,7 @@ export function loadPersisted(): PersistedPomodoro {
       totalFocusSessions: validCount(data['totalFocusSessions']),
       totalFocusSeconds: validCount(data['totalFocusSeconds']),
       longestFocusSeconds: validCount(data['longestFocusSeconds']),
+      shortestFocusSeconds: validCount(data['shortestFocusSeconds']),
     };
   } catch {
     return DEFAULT_PERSISTED;
