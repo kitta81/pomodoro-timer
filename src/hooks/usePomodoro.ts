@@ -38,6 +38,7 @@ export function usePomodoro() {
   const [history, setHistory] = useState<HistoryDay[]>(persisted.history);
   const [dailyGoalSessions, setDailyGoalSessions] = useState(persisted.dailyGoalSessions);
   const [longestFocusSeconds, setLongestFocusSeconds] = useState(persisted.longestFocusSeconds);
+  const [shortestFocusSeconds, setShortestFocusSeconds] = useState(persisted.shortestFocusSeconds);
   const [state, setStateInternal] = useState<PomodoroState>(() =>
     createTimer(persisted.settings, {
       totalFocusSessions: persisted.totalFocusSessions,
@@ -90,6 +91,10 @@ export function usePomodoro() {
       const duration = phaseDurationSeconds('focus', settingsRef.current);
       setHistory((prevHistory) => recordFocusSession(prevHistory, now, duration));
       setLongestFocusSeconds((prevLongest) => Math.max(prevLongest, duration));
+      // 最短は記録なし（0）のときはそのまま、あれば小さい方へ更新する
+      setShortestFocusSeconds((prevShortest) =>
+        prevShortest === 0 ? duration : Math.min(prevShortest, duration),
+      );
     } else if (prev.phase !== 'focus' && state.phase === 'focus' && prev.status === 'running') {
       play('toast');
     }
@@ -115,6 +120,7 @@ export function usePomodoro() {
       totalFocusSessions: state.totalFocusSessions,
       totalFocusSeconds: state.totalFocusSeconds,
       longestFocusSeconds,
+      shortestFocusSeconds,
     });
   }, [
     settings,
@@ -124,6 +130,7 @@ export function usePomodoro() {
     state.totalFocusSessions,
     state.totalFocusSeconds,
     longestFocusSeconds,
+    shortestFocusSeconds,
   ]);
 
   const start = () => setState((prev) => startTimer(prev));
@@ -160,6 +167,7 @@ export function usePomodoro() {
   const resetTotals = () => {
     setHistory([]);
     setLongestFocusSeconds(0);
+    setShortestFocusSeconds(0);
     setState((prev) => ({
       ...prev,
       totalFocusSessions: 0,
@@ -181,6 +189,7 @@ export function usePomodoro() {
     weeklyBreakSessions: weeklyBreakSessions(history, now),
     monthlyFocusSeconds: monthlyFocusSeconds(history, now),
     longestFocusSeconds,
+    shortestFocusSeconds,
     monthlySessions: monthlySessions(history, now),
     monthlyBreakSeconds: monthlyBreakSeconds(history, now),
     weekdayFocusSeconds: weekdayFocusSeconds(history, now),

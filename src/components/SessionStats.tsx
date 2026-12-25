@@ -25,6 +25,8 @@ interface SessionStatsProps {
   monthlyFocusSeconds: number;
   /** これまでに完了した集中セッションのうち最も長かった1回の長さ（秒） */
   longestFocusSeconds: number;
+  /** これまでに完了した集中セッションのうち最も短かった1回の長さ（秒） */
+  shortestFocusSeconds: number;
   /** 今月1日から今日までに完了した集中セッションの回数 */
   monthlySessions: number;
   /** 今月1日から今日までに完了した休憩時間の合計（秒） */
@@ -49,6 +51,7 @@ export default function SessionStats({
   weeklyBreakSessions,
   monthlyFocusSeconds,
   longestFocusSeconds,
+  shortestFocusSeconds,
   monthlySessions,
   monthlyBreakSeconds,
   cycleFocusSessions,
@@ -83,6 +86,7 @@ export default function SessionStats({
           { label: 'コンゲツブレイク', value: formatTotalTime(monthlyBreakSeconds) },
           { label: 'サイチョウ', value: formatTotalTime(longestFocusSeconds) },
           { label: 'ヘイキン', value: formatTotalTime(averageFocusSeconds) },
+          { label: 'サイタン', value: formatTotalTime(shortestFocusSeconds) },
           { label: 'モクヒョウ', value: goalValue },
           {
             label: 'サイクル',
