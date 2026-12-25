@@ -55,9 +55,9 @@ export default function SessionStats({
   weekdayFocusSeconds,
   onResetTotals,
 }: SessionStatsProps) {
-  // 集中セッション1回あたりの平均時間（秒、四捨五入）。記録がなければ0
+  // 集中セッション1回あたりの平均時間。表示が分単位のため分で四捨五入して秒に戻す。記録がなければ0
   const averageFocusSeconds =
-    totalFocusSessions > 0 ? Math.round(totalFocusSeconds / totalFocusSessions) : 0;
+    totalFocusSessions > 0 ? Math.round(totalFocusSeconds / 60 / totalFocusSessions) * 60 : 0;
   const goalPercent =
     dailyGoalSessions > 0
       ? Math.min(100, Math.round((todaySessions / dailyGoalSessions) * 100))
