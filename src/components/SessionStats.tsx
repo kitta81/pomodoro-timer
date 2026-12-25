@@ -55,6 +55,9 @@ export default function SessionStats({
   weekdayFocusSeconds,
   onResetTotals,
 }: SessionStatsProps) {
+  // 集中セッション1回あたりの平均時間（秒、四捨五入）。記録がなければ0
+  const averageFocusSeconds =
+    totalFocusSessions > 0 ? Math.round(totalFocusSeconds / totalFocusSessions) : 0;
   const goalPercent =
     dailyGoalSessions > 0
       ? Math.min(100, Math.round((todaySessions / dailyGoalSessions) * 100))
@@ -75,6 +78,7 @@ export default function SessionStats({
           { label: 'コンゲツカイスウ', value: `${monthlySessions}カイ` },
           { label: 'コンゲツブレイク', value: formatTotalTime(monthlyBreakSeconds) },
           { label: 'サイチョウ', value: formatTotalTime(longestFocusSeconds) },
+          { label: 'ヘイキン', value: formatTotalTime(averageFocusSeconds) },
           { label: 'モクヒョウ', value: goalValue },
           {
             label: 'サイクル',
