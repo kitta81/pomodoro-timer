@@ -321,6 +321,29 @@ describe('usePomodoro', () => {
     expect(parsed.longestFocusSeconds).toBe(120);
   });
 
+  it('集中が終わると最短集中セッションが記録され、長いセッションでは上がらず短いセッションで更新される', () => {
+    const { result } = renderHook(() => usePomodoro(), { wrapper });
+    expect(result.current.shortestFocusSeconds).toBe(0);
+    act(() => result.current.updateSettings({ focusMinutes: 2 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(120 * 1000));
+    expect(result.current.shortestFocusSeconds).toBe(120);
+    act(() => result.current.dismissLimitBreak());
+    act(() => result.current.skip());
+    act(() => result.current.updateSettings({ focusMinutes: 3 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(180 * 1000));
+    expect(result.current.shortestFocusSeconds).toBe(120);
+    act(() => result.current.dismissLimitBreak());
+    act(() => result.current.skip());
+    act(() => result.current.updateSettings({ focusMinutes: 1 }));
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(60 * 1000));
+    expect(result.current.shortestFocusSeconds).toBe(60);
+    act(() => result.current.resetTotals());
+    expect(result.current.shortestFocusSeconds).toBe(0);
+  });
+
   it('累計のリセットで最長集中セッションも消える', () => {
     const { result } = renderHook(() => usePomodoro(), { wrapper });
     act(() => result.current.updateSettings({ focusMinutes: 1 }));

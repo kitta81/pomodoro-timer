@@ -292,6 +292,32 @@ describe('SessionStats', () => {
     expect(screen.getByText('9カイ')).toBeInTheDocument();
   });
 
+  it('最短集中セッションを漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        weeklyBreakSessions={9}
+        monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
+        longestFocusSeconds={50 * 60}
+        shortestFocusSeconds={15 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('サイタン')).toBeInTheDocument();
+    expect(screen.getByText('15min')).toBeInTheDocument();
+  });
+
   it('セッション回数の月間合計を漢字を使わないラベルで表示する', () => {
     render(
       <SessionStats
