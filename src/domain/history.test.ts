@@ -56,32 +56,36 @@ describe('recordFocusSession', () => {
   it('空の履歴に今日の記録を追加する', () => {
     const date = new Date(2026, 11, 13, 10, 0);
     expect(recordFocusSession([], date, 1500)).toEqual([
-      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ]);
   });
 
   it('同じ日の記録があれば回数と時間を加算する', () => {
     const date = new Date(2026, 11, 13, 15, 0);
-    const history = [{ date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(recordFocusSession(history, date, 1500)).toEqual([
-      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
     ]);
   });
 
   it('日をまたぐと新しい日の記録になる', () => {
     const date = new Date(2026, 11, 14, 10, 0);
-    const history = [{ date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(recordFocusSession(history, date, 1500)).toEqual([
-      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ]);
   });
 
   it('31日より古い記録は残さない', () => {
     const date = new Date(2026, 11, 31, 10, 0);
     const history = [
-      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     const result = recordFocusSession(history, date, 1500);
     // 31日ある月の初日は月末でも残り、それより前は残らない
@@ -90,16 +94,22 @@ describe('recordFocusSession', () => {
 
   it('元の配列を変更しない', () => {
     const date = new Date(2026, 11, 13, 10, 0);
-    const history = [{ date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ];
     recordFocusSession(history, date, 1500);
-    expect(history).toEqual([{ date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }]);
+    expect(history).toEqual([
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ]);
   });
 
   it('違う日は新しい記録を追加し、日付順に並べる', () => {
-    const history: HistoryDay[] = [{ date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    const history: HistoryDay[] = [
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(recordFocusSession(history, new Date(2026, 11, 10, 10, 0), 1500)).toEqual([
-      { date: '2026-12-10', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-10', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ]);
   });
 });
@@ -107,17 +117,17 @@ describe('recordFocusSession', () => {
 describe('lastNDays', () => {
   it('直近N日分を返し、記録の無い日は0で埋める', () => {
     const history: HistoryDay[] = [
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(lastNDays(history, 7, '2026-12-12')).toEqual([
-      { date: '2026-12-06', sessions: 0, focusSeconds: 0, breakSeconds: 0 },
-      { date: '2026-12-07', sessions: 0, focusSeconds: 0, breakSeconds: 0 },
-      { date: '2026-12-08', sessions: 0, focusSeconds: 0, breakSeconds: 0 },
-      { date: '2026-12-09', sessions: 0, focusSeconds: 0, breakSeconds: 0 },
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-11', sessions: 0, focusSeconds: 0, breakSeconds: 0 },
-      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-06', sessions: 0, focusSeconds: 0, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-07', sessions: 0, focusSeconds: 0, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-08', sessions: 0, focusSeconds: 0, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-09', sessions: 0, focusSeconds: 0, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-11', sessions: 0, focusSeconds: 0, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ]);
   });
 
@@ -126,7 +136,9 @@ describe('lastNDays', () => {
     expect(lastNDays([], 7, '2026-12-12')[6]).toEqual({
       date: '2026-12-12',
       sessions: 0,
-      focusSeconds: 0, breakSeconds: 0,
+      focusSeconds: 0,
+      breakSeconds: 0,
+      breakSessions: 0,
     });
   });
 });
@@ -134,14 +146,16 @@ describe('lastNDays', () => {
 describe('todayFocusSeconds', () => {
   it('今日の記録があればその集中時間を返す', () => {
     const history = [
-      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(todayFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(3000);
   });
 
   it('今日の記録がなければ0を返す', () => {
-    const history = [{ date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(todayFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(0);
   });
 
@@ -153,24 +167,26 @@ describe('todayFocusSeconds', () => {
 describe('weeklyFocusSeconds', () => {
   it('今日を含む過去7日分の集中時間を合計する', () => {
     const history = [
-      { date: '2026-12-07', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-07', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(weeklyFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(6000);
   });
 
   it('7日より前の記録と未来日の記録は合計に含めない', () => {
     const history = [
-      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(weeklyFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(1500);
   });
 
   it('対象期間に記録がなければ0を返す', () => {
-    const history = [{ date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(weeklyFocusSeconds(history, new Date(2026, 11, 13))).toBe(0);
     expect(weeklyFocusSeconds([], new Date(2026, 11, 13))).toBe(0);
   });
@@ -178,16 +194,28 @@ describe('weeklyFocusSeconds', () => {
 
 describe('isValidHistory', () => {
   it('正しい履歴は真', () => {
-    expect(isValidHistory([{ date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0 }])).toBe(true);
+    expect(
+      isValidHistory([
+        { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      ]),
+    ).toBe(true);
     expect(isValidHistory([])).toBe(true);
   });
 
   it('日付の形式が違うものは偽', () => {
-    expect(isValidHistory([{ date: '2026/12/13', sessions: 1, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
+    expect(
+      isValidHistory([
+        { date: '2026/12/13', sessions: 1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
+      ]),
+    ).toBe(false);
   });
 
   it('負の数は偽', () => {
-    expect(isValidHistory([{ date: '2026-12-13', sessions: -1, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
+    expect(
+      isValidHistory([
+        { date: '2026-12-13', sessions: -1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
+      ]),
+    ).toBe(false);
     expect(isValidHistory([{ date: '2026-12-13', sessions: 1, focusSeconds: -5 }])).toBe(false);
   });
 
@@ -206,25 +234,27 @@ describe('HISTORY_RETENTION_DAYS', () => {
 describe('monthlyFocusSeconds', () => {
   it('今月1日から今日までの集中時間を合計する', () => {
     const history = [
-      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-23', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-23', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(monthlyFocusSeconds(history, new Date(2026, 11, 23, 18, 0))).toBe(6000);
   });
 
   it('先月と未来日（今月の今日より後）の記録は合計に含めない', () => {
     const history = [
-      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-23', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-24', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2027-01-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-23', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-24', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2027-01-01', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(monthlyFocusSeconds(history, new Date(2026, 11, 23, 18, 0))).toBe(1500);
   });
 
   it('今月の記録がなければ0を返す', () => {
-    const history = [{ date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(monthlyFocusSeconds(history, new Date(2026, 11, 23))).toBe(0);
     expect(monthlyFocusSeconds([], new Date(2026, 11, 23))).toBe(0);
   });
@@ -233,25 +263,27 @@ describe('monthlyFocusSeconds', () => {
 describe('monthlySessions', () => {
   it('今月1日から今日までのセッション数を合計する', () => {
     const history = [
-      { date: '2026-12-01', sessions: 3, focusSeconds: 4500, breakSeconds: 0 },
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-23', sessions: 4, focusSeconds: 6000, breakSeconds: 0 },
+      { date: '2026-12-01', sessions: 3, focusSeconds: 4500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-23', sessions: 4, focusSeconds: 6000, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(monthlySessions(history, new Date(2026, 11, 23, 18, 0))).toBe(9);
   });
 
   it('先月と未来日（今月の今日より後）の記録は合計に含めない', () => {
     const history = [
-      { date: '2026-11-30', sessions: 5, focusSeconds: 7500, breakSeconds: 0 },
-      { date: '2026-12-23', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-24', sessions: 6, focusSeconds: 9000, breakSeconds: 0 },
-      { date: '2027-01-01', sessions: 7, focusSeconds: 10500, breakSeconds: 0 },
+      { date: '2026-11-30', sessions: 5, focusSeconds: 7500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-23', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-24', sessions: 6, focusSeconds: 9000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2027-01-01', sessions: 7, focusSeconds: 10500, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(monthlySessions(history, new Date(2026, 11, 23, 18, 0))).toBe(2);
   });
 
   it('今月の記録がなければ0を返す', () => {
-    const history = [{ date: '2026-11-30', sessions: 5, focusSeconds: 7500, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-11-30', sessions: 5, focusSeconds: 7500, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(monthlySessions(history, new Date(2026, 11, 23))).toBe(0);
     expect(monthlySessions([], new Date(2026, 11, 23))).toBe(0);
   });
@@ -260,8 +292,8 @@ describe('monthlySessions', () => {
 describe('historyToCsv', () => {
   it('日付の古い順に、BOM付きCSVで出す', () => {
     const csv = historyToCsv([
-      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
     ]);
     expect(csv).toBe(
       '\uFEFF日付,セッション数,集中時間（秒）,集中時間（分）,休憩時間（秒）,休憩時間（分）\r\n' +
@@ -271,22 +303,28 @@ describe('historyToCsv', () => {
   });
 
   it('集中時間（分）は小数第2位までで出す', () => {
-    expect(historyToCsv([{ date: '2026-12-12', sessions: 1, focusSeconds: 90, breakSeconds: 0 }])).toContain(
-      '2026-12-12,1,90,1.5,0,0\r\n',
-    );
-    expect(historyToCsv([{ date: '2026-12-12', sessions: 1, focusSeconds: 100, breakSeconds: 0 }])).toContain(
-      '2026-12-12,1,100,1.67,0,0\r\n',
-    );
+    expect(
+      historyToCsv([
+        { date: '2026-12-12', sessions: 1, focusSeconds: 90, breakSeconds: 0, breakSessions: 0 },
+      ]),
+    ).toContain('2026-12-12,1,90,1.5,0,0\r\n');
+    expect(
+      historyToCsv([
+        { date: '2026-12-12', sessions: 1, focusSeconds: 100, breakSeconds: 0, breakSessions: 0 },
+      ]),
+    ).toContain('2026-12-12,1,100,1.67,0,0\r\n');
   });
 
   it('履歴が空ならヘッダーのみになる', () => {
-    expect(historyToCsv([])).toBe('\uFEFF日付,セッション数,集中時間（秒）,集中時間（分）,休憩時間（秒）,休憩時間（分）\r\n');
+    expect(historyToCsv([])).toBe(
+      '\uFEFF日付,セッション数,集中時間（秒）,集中時間（分）,休憩時間（秒）,休憩時間（分）\r\n',
+    );
   });
 
   it('元の配列の並びを変更しない', () => {
     const history: HistoryDay[] = [
-      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
     ];
     historyToCsv(history);
     expect(history.map((d) => d.date)).toEqual(['2026-12-12', '2026-12-10']);
@@ -296,8 +334,8 @@ describe('historyToCsv', () => {
 describe('todaySessions', () => {
   it('今日の完了セッション数を返す', () => {
     const history = [
-      { date: '2026-12-12', sessions: 3, focusSeconds: 4500, breakSeconds: 0 },
-      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
+      { date: '2026-12-12', sessions: 3, focusSeconds: 4500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-13', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(todaySessions(history, new Date(2026, 11, 13, 10, 0))).toBe(2);
   });
@@ -310,16 +348,16 @@ describe('todaySessions', () => {
 describe('weeklyDailyAverageFocusSeconds', () => {
   it('今日を含む過去7日分の合計を7で割る（記録のない日も0として含める）', () => {
     const history = [
-      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     // 合計4500秒 / 7 = 642.857... -> 643秒に四捨五入
     expect(weeklyDailyAverageFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(643);
   });
   it('7日より前と未来日の記録は含めず、記録がなければ0', () => {
     const history = [
-      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(weeklyDailyAverageFocusSeconds(history, new Date(2026, 11, 13))).toBe(0);
     expect(weeklyDailyAverageFocusSeconds([], new Date(2026, 11, 13))).toBe(0);
@@ -329,33 +367,39 @@ describe('weeklyDailyAverageFocusSeconds', () => {
 describe('recordBreakSession', () => {
   it('空の履歴に今日の休憩記録を追加する', () => {
     expect(recordBreakSession([], new Date(2026, 11, 13, 10, 0), 300)).toEqual([
-      { date: '2026-12-13', sessions: 0, focusSeconds: 0, breakSeconds: 300 },
+      { date: '2026-12-13', sessions: 0, focusSeconds: 0, breakSeconds: 300, breakSessions: 1 },
     ]);
   });
-  it('同じ日の記録があれば休憩時間だけ加算する', () => {
-    const history = [{ date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 300 }];
+  it('同じ日の記録があれば休憩時間と休憩回数を加算する', () => {
+    const history = [
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+    ];
     expect(recordBreakSession(history, new Date(2026, 11, 13, 15, 0), 900)).toEqual([
-      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 1200 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 1200, breakSessions: 2 },
     ]);
   });
   it('31日より古い記録は残さない', () => {
-    const history = [{ date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 300 }];
-    expect(recordBreakSession(history, new Date(2026, 11, 31, 10, 0), 300).map((d) => d.date)).toEqual(['2026-12-31']);
+    const history = [
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+    ];
+    expect(
+      recordBreakSession(history, new Date(2026, 11, 31, 10, 0), 300).map((d) => d.date),
+    ).toEqual(['2026-12-31']);
   });
 });
 
 describe('monthlyBreakSeconds', () => {
   it('今月1日から今日までの休憩時間を合計する', () => {
     const history = [
-      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 300 },
-      { date: '2026-12-23', sessions: 1, focusSeconds: 1500, breakSeconds: 900 },
+      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-23', sessions: 1, focusSeconds: 1500, breakSeconds: 900, breakSessions: 3 },
     ];
     expect(monthlyBreakSeconds(history, new Date(2026, 11, 23, 18, 0))).toBe(1200);
   });
   it('先月と未来日の記録は含めず、記録がなければ0', () => {
     const history = [
-      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 300 },
-      { date: '2026-12-24', sessions: 1, focusSeconds: 1500, breakSeconds: 300 },
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-24', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
     ];
     expect(monthlyBreakSeconds(history, new Date(2026, 11, 23))).toBe(0);
     expect(monthlyBreakSeconds([], new Date(2026, 11, 23))).toBe(0);
@@ -364,30 +408,52 @@ describe('monthlyBreakSeconds', () => {
 
 describe('migrateLegacyHistory', () => {
   it('休憩時間のない旧形式に0を補う', () => {
-    expect(migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000 }])).toEqual([
-      { date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-    ]);
+    expect(migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000 }])).toEqual(
+      [{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 }],
+    );
   });
   it('休憩時間があれば保つ', () => {
     expect(
-      migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 600 }]),
-    ).toEqual([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 600 }]);
+      migrateLegacyHistory([
+        { date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 600 },
+      ]),
+    ).toEqual([
+      { date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 600, breakSessions: 0 },
+    ]);
   });
   it('不正な休憩時間は0に補う', () => {
     expect(
-      migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: -1 }]),
-    ).toEqual([{ date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 0 }]);
+      migrateLegacyHistory([
+        { date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: -1 },
+      ]),
+    ).toEqual([
+      { date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+    ]);
   });
   it('配列でない・要素が不正なものはnull', () => {
     expect(migrateLegacyHistory(null)).toBeNull();
     expect(migrateLegacyHistory([null])).toBeNull();
-    expect(migrateLegacyHistory([{ date: '2026/12/12', sessions: 2, focusSeconds: 3000 }])).toBeNull();
-    expect(migrateLegacyHistory([{ date: '2026-12-12', sessions: -1, focusSeconds: 3000 }])).toBeNull();
-    expect(migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: -1 }])).toBeNull();
+    expect(
+      migrateLegacyHistory([{ date: '2026/12/12', sessions: 2, focusSeconds: 3000 }]),
+    ).toBeNull();
+    expect(
+      migrateLegacyHistory([{ date: '2026-12-12', sessions: -1, focusSeconds: 3000 }]),
+    ).toBeNull();
+    expect(
+      migrateLegacyHistory([{ date: '2026-12-12', sessions: 2, focusSeconds: -1 }]),
+    ).toBeNull();
     expect(migrateLegacyHistory([{ date: 20261212, sessions: 2, focusSeconds: 3000 }])).toBeNull();
     expect(isValidHistory([null])).toBe(false);
-    expect(isValidHistory([{ date: 20261212, sessions: 1, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
-    expect(isValidHistory([{ date: '2026-12-13', sessions: 1.5, focusSeconds: 60, breakSeconds: 0 }])).toBe(false);
+    expect(
+      isValidHistory([
+        { date: 20261212, sessions: 1, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
+      ]),
+    ).toBe(false);
+    expect(
+      isValidHistory([
+        { date: '2026-12-13', sessions: 1.5, focusSeconds: 60, breakSeconds: 0, breakSessions: 0 },
+      ]),
+    ).toBe(false);
   });
 });
 
@@ -395,17 +461,19 @@ describe('weekdayFocusSeconds', () => {
   it('曜日ごとに集中時間を合計する（日曜始まり）', () => {
     // 2026-12-06 Sun, 12-07 Mon, 12-13 Sun, 12-12 Sat
     const history = [
-      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 0 },
-      { date: '2026-12-07', sessions: 2, focusSeconds: 3000, breakSeconds: 0 },
-      { date: '2026-12-12', sessions: 1, focusSeconds: 600, breakSeconds: 0 },
-      { date: '2026-12-13', sessions: 1, focusSeconds: 900, breakSeconds: 0 },
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-07', sessions: 2, focusSeconds: 3000, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-12', sessions: 1, focusSeconds: 600, breakSeconds: 0, breakSessions: 0 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 900, breakSeconds: 0, breakSessions: 0 },
     ];
     expect(weekdayFocusSeconds(history, new Date(2026, 11, 13, 18, 0))).toEqual([
       2400, 3000, 0, 0, 0, 0, 600,
     ]);
   });
   it('未来日の記録は含めず、記録がなければ全て0', () => {
-    const history = [{ date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0 }];
+    const history = [
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 0, breakSessions: 0 },
+    ];
     expect(weekdayFocusSeconds(history, new Date(2026, 11, 13))).toEqual([0, 0, 0, 0, 0, 0, 0]);
     expect(weekdayFocusSeconds([], new Date(2026, 11, 13))).toEqual([0, 0, 0, 0, 0, 0, 0]);
   });

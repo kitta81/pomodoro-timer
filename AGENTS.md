@@ -10,7 +10,7 @@
 
 - React + Vite + TypeScript で作ったポモドーロタイマー。公開先は GitHub Pages（https://kitta81.github.io/pomodoro-timer/）
 - UIライブラリは Materia UI（1997年版FF7のUIを再現したもの）。独自CSSファイルは持たない方針
-- データはブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 6`、設定と累計と日別履歴を保存。実行中のタイマー状態は保存しない）
+- データはブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 7`、設定と累計と日別履歴を保存。実行中のタイマー状態は保存しない）
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please、デプロイは GitHub Actions から gh-pages ブランチへ自動
 

@@ -43,7 +43,11 @@ export function weekdayLabel(dateString: string): string {
 }
 
 /** 履歴1日分を検証して取り出す。不正なら null。休憩時間は必須でない場合0で補う */
-function parseHistoryDay(value: unknown, requireBreakSeconds: boolean): HistoryDay | null {
+function parseHistoryDay(
+  value: unknown,
+  requireBreakSeconds: boolean,
+  requireBreakSessions = false,
+): HistoryDay | null {
   if (typeof value !== 'object' || value === null) {
     return null;
   }
@@ -55,7 +59,8 @@ function parseHistoryDay(value: unknown, requireBreakSeconds: boolean): HistoryD
     !/^\d{4}-\d{2}-\d{2}$/.test(day['date']) ||
     !validCount(day['sessions']) ||
     !validCount(day['focusSeconds']) ||
-    (requireBreakSeconds && !validCount(day['breakSeconds']))
+    (requireBreakSeconds && !validCount(day['breakSeconds'])) ||
+    (requireBreakSessions && !validCount(day['breakSessions']))
   ) {
     return null;
   }
@@ -64,16 +69,20 @@ function parseHistoryDay(value: unknown, requireBreakSeconds: boolean): HistoryD
     sessions: day['sessions'],
     focusSeconds: day['focusSeconds'],
     breakSeconds: validCount(day['breakSeconds']) ? day['breakSeconds'] : 0,
+    breakSessions: validCount(day['breakSessions']) ? day['breakSessions'] : 0,
   };
 }
 
 /** 保存データの履歴が正しい形か検証する */
 export function isValidHistory(value: unknown): value is HistoryDay[] {
-  return Array.isArray(value) && (value as unknown[]).every((day) => parseHistoryDay(day, true) !== null);
+  return (
+    Array.isArray(value) &&
+    (value as unknown[]).every((day) => parseHistoryDay(day, true, true) !== null)
+  );
 }
 
 /**
- * v5以前の履歴（休憩時間なし）をv6の形へ移行する。
+ * v6以前の履歴（休憩回数なし。v5以前は休憩時間もなし）をv7の形へ移行する。
  * 正しい形でなければ null を返す（呼び出し側で空の履歴にする）
  */
 export function migrateLegacyHistory(value: unknown): HistoryDay[] | null {
@@ -100,7 +109,7 @@ export function recordFocusSession(
           ? { ...day, sessions: day.sessions + 1, focusSeconds: day.focusSeconds + focusSeconds }
           : day,
       )
-    : [...history, { date: today, sessions: 1, focusSeconds, breakSeconds: 0 }];
+    : [...history, { date: today, sessions: 1, focusSeconds, breakSeconds: 0, breakSessions: 0 }];
   return updated
     .filter((day) => day.date >= cutoffString)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -118,9 +127,15 @@ export function recordBreakSession(
   const cutoffString = toDateString(cutoff);
   const updated = history.some((day) => day.date === today)
     ? history.map((day) =>
-        day.date === today ? { ...day, breakSeconds: day.breakSeconds + breakSeconds } : day,
+        day.date === today
+          ? {
+              ...day,
+              breakSeconds: day.breakSeconds + breakSeconds,
+              breakSessions: day.breakSessions + 1,
+            }
+          : day,
       )
-    : [...history, { date: today, sessions: 0, focusSeconds: 0, breakSeconds }];
+    : [...history, { date: today, sessions: 0, focusSeconds: 0, breakSeconds, breakSessions: 1 }];
   return updated
     .filter((day) => day.date >= cutoffString)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -155,6 +170,17 @@ export function weeklyFocusSeconds(history: HistoryDay[], date: Date): number {
 /** 今日を含む過去7日分の1日平均集中時間（秒、四捨五入）を返す。記録のない日も0として含める */
 export function weeklyDailyAverageFocusSeconds(history: HistoryDay[], date: Date): number {
   return Math.round(weeklyFocusSeconds(history, date) / WEEKLY_TOTAL_DAYS);
+}
+
+/** 今日を含む過去7日分の休憩回数の合計を返す。期間外と未来日の記録は含めない */
+export function weeklyBreakSessions(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  const limit = toDateString(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - (WEEKLY_TOTAL_DAYS - 1)),
+  );
+  return history
+    .filter((day) => day.date >= limit && day.date <= today)
+    .reduce((sum, day) => sum + day.breakSessions, 0);
 }
 
 /** 今月1日から指定した日までの集中時間の合計（秒）を返す。先月と未来日の記録は含めない */
@@ -200,7 +226,8 @@ export function weekdayFocusSeconds(history: HistoryDay[], date: Date): number[]
 }
 
 /** CSVのヘッダー行 */
-const HISTORY_CSV_HEADER = '日付,セッション数,集中時間（秒）,集中時間（分）,休憩時間（秒）,休憩時間（分）';
+const HISTORY_CSV_HEADER =
+  '日付,セッション数,集中時間（秒）,集中時間（分）,休憩時間（秒）,休憩時間（分）';
 
 /**
  * 日別履歴をCSV文字列にする。日付の古い順に並べ、集中時間（分）は小数第2位まで。
@@ -225,7 +252,7 @@ export function lastNDays(history: HistoryDay[], days: number, todayString: stri
   for (let i = days - 1; i >= 0; i--) {
     const date = addDays(todayString, -i);
     const found = byDate.get(date);
-    result.push(found ?? { date, sessions: 0, focusSeconds: 0, breakSeconds: 0 });
+    result.push(found ?? { date, sessions: 0, focusSeconds: 0, breakSeconds: 0, breakSessions: 0 });
   }
   return result;
 }

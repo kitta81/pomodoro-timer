@@ -19,6 +19,8 @@ interface SessionStatsProps {
   weeklyFocusSeconds: number;
   /** 今日を含む過去7日分の1日平均集中時間（秒） */
   weeklyDailyAverageFocusSeconds: number;
+  /** 今日を含む過去7日分に完了した休憩の回数 */
+  weeklyBreakSessions: number;
   /** 今月1日から今日までの集中時間の合計（秒） */
   monthlyFocusSeconds: number;
   /** これまでに完了した集中セッションのうち最も長かった1回の長さ（秒） */
@@ -44,6 +46,7 @@ export default function SessionStats({
   todayFocusSeconds,
   weeklyFocusSeconds,
   weeklyDailyAverageFocusSeconds,
+  weeklyBreakSessions,
   monthlyFocusSeconds,
   longestFocusSeconds,
   monthlySessions,
@@ -74,6 +77,7 @@ export default function SessionStats({
           { label: 'キョウ', value: formatTotalTime(todayFocusSeconds) },
           { label: '1シュウカン', value: formatTotalTime(weeklyFocusSeconds) },
           { label: '7ニチヘイキン', value: formatTotalTime(weeklyDailyAverageFocusSeconds) },
+          { label: '1シュウカンブレイク', value: `${weeklyBreakSessions}カイ` },
           { label: 'コンゲツ', value: formatTotalTime(monthlyFocusSeconds) },
           { label: 'コンゲツカイスウ', value: `${monthlySessions}カイ` },
           { label: 'コンゲツブレイク', value: formatTotalTime(monthlyBreakSeconds) },
