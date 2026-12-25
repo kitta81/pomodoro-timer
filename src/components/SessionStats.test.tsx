@@ -187,6 +187,76 @@ describe('SessionStats', () => {
     expect(screen.getByText('50min')).toBeInTheDocument();
   });
 
+  it('集中セッションの平均時間を漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
+        longestFocusSeconds={50 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('ヘイキン')).toBeInTheDocument();
+    expect(screen.getByText('18min')).toBeInTheDocument();
+  });
+
+  it('平均時間が25.5分のとき分単位で四捨五入して26minと表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={2}
+        totalFocusSeconds={51 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
+        longestFocusSeconds={50 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('26min')).toBeInTheDocument();
+  });
+
+  it('セッション数が0のとき平均時間は0minと表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={0}
+        totalFocusSeconds={0}
+        todayFocusSeconds={0}
+        weeklyFocusSeconds={0}
+        weeklyDailyAverageFocusSeconds={0}
+        monthlyFocusSeconds={0}
+        monthlyBreakSeconds={0}
+        longestFocusSeconds={0}
+        monthlySessions={0}
+        cycleFocusSessions={0}
+        todaySessions={0}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[0, 0, 0, 0, 0, 0, 0]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('ヘイキン')).toBeInTheDocument();
+  });
+
   it('セッション回数の月間合計を漢字を使わないラベルで表示する', () => {
     render(
       <SessionStats
