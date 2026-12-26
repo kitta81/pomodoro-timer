@@ -172,6 +172,25 @@ export function weeklyDailyAverageFocusSeconds(history: HistoryDay[], date: Date
   return Math.round(weeklyFocusSeconds(history, date) / WEEKLY_TOTAL_DAYS);
 }
 
+/**
+ * 今日を含む過去7日分の集中時間合計の、その前7日分に対する増減率（整数%）を返す。
+ * 前の7日が0で直近も0なら0、前の7日が0で直近に記録があれば増減率が定義できないためnull。
+ * 未来日の記録は含めない。
+ */
+export function weeklyFocusChangePercent(history: HistoryDay[], date: Date): number | null {
+  const current = weeklyFocusSeconds(history, date);
+  const previousEnd = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() - WEEKLY_TOTAL_DAYS,
+  );
+  const previous = weeklyFocusSeconds(history, previousEnd);
+  if (previous === 0) {
+    return current === 0 ? 0 : null;
+  }
+  return Math.round(((current - previous) / previous) * 100);
+}
+
 /** 今日を含む過去7日分の休憩回数の合計を返す。期間外と未来日の記録は含めない */
 export function weeklyBreakSessions(history: HistoryDay[], date: Date): number {
   const today = toDateString(date);
