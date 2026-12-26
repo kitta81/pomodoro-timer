@@ -231,6 +231,27 @@ export function monthlyBreakSeconds(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.breakSeconds, 0);
 }
 
+/**
+ * 保持している履歴（過去31日分）の休憩セッション1回あたりの平均時間（秒）を返す。
+ * 表示が分単位のため分で四捨五入する。休憩記録がなければ0。未来日の記録は含めない。
+ */
+export function averageBreakSeconds(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  let totalSeconds = 0;
+  let totalSessions = 0;
+  for (const day of history) {
+    if (day.date > today) {
+      continue;
+    }
+    totalSeconds += day.breakSeconds;
+    totalSessions += day.breakSessions;
+  }
+  if (totalSessions === 0) {
+    return 0;
+  }
+  return Math.round(totalSeconds / 60 / totalSessions) * 60;
+}
+
 /** 保持している履歴から曜日別の集中時間合計（秒、日曜始まりの7要素）を返す。未来日は含めない */
 export function weekdayFocusSeconds(history: HistoryDay[], date: Date): number[] {
   const today = toDateString(date);

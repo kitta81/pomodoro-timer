@@ -79,6 +79,7 @@ export default function PomodoroTimer() {
     medianFocusSeconds,
     monthlySessions,
     monthlyBreakSeconds,
+    averageBreakSeconds,
     weekdayFocusSeconds,
     history,
     elapsed,
@@ -227,6 +228,7 @@ export default function PomodoroTimer() {
         medianFocusSeconds={medianFocusSeconds}
         monthlySessions={monthlySessions}
         monthlyBreakSeconds={monthlyBreakSeconds}
+        averageBreakSeconds={averageBreakSeconds}
         weekdayFocusSeconds={weekdayFocusSeconds}
         cycleFocusSessions={state.cycleFocusSessions}
         todaySessions={todaySessions}

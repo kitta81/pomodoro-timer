@@ -291,6 +291,7 @@ describe('SessionStats', () => {
         weeklyFocusChangePercent={20}
         monthlyFocusSeconds={0}
         monthlyBreakSeconds={0}
+        averageBreakSeconds={0}
         longestFocusSeconds={0}
         shortestFocusSeconds={15 * 60}
         medianFocusSeconds={20 * 60}
