@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.12.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.11.0...pomodoro-timer-v0.12.0) (2026-12-26)
+
+
+### 新機能
+
+* 休憩セッションの平均時間表示を追加する ([#68](https://github.com/kitta81/pomodoro-timer/issues/68)) ([928cde8](https://github.com/kitta81/pomodoro-timer/commit/928cde852631722421ba5476bef056d1a16506e0))
+* 集中セッションの中央値表示を追加する ([#63](https://github.com/kitta81/pomodoro-timer/issues/63)) ([5267267](https://github.com/kitta81/pomodoro-timer/commit/526726775ceeeb35e52b845cf0ea594c4e1c44ee))
+* 集中時間の前週比表示を追加する ([#66](https://github.com/kitta81/pomodoro-timer/issues/66)) ([7a873dd](https://github.com/kitta81/pomodoro-timer/commit/7a873dde61f8e532ae2dbe1e0c34bf808a2a9e83))
+
 ## [0.11.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.10.0...pomodoro-timer-v0.11.0) (2026-12-25)
 
 
