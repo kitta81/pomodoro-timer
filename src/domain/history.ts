@@ -270,7 +270,9 @@ export function recordFocusSessionMinute(counts: number[], minutes: number): num
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_FOCUS_MINUTES) {
     return counts;
   }
-  return counts.map((count, index) => (index === minutes ? count + 1 : count));
+  const next = [...counts];
+  next[minutes] += 1;
+  return next;
 }
 
 /**
