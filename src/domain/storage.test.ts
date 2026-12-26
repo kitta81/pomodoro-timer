@@ -9,7 +9,7 @@ import {
 } from './storage';
 
 const saved: PersistedPomodoro = {
-  version: 8,
+  version: 9,
   dailyGoalSessions: 6,
   settings: {
     focusMinutes: 30,
@@ -28,6 +28,7 @@ const saved: PersistedPomodoro = {
   totalFocusSeconds: 9000,
   longestFocusSeconds: 1800,
   shortestFocusSeconds: 900,
+  focusSessionMinuteCounts: Array.from({ length: 121 }, (_, i) => (i === 25 ? 2 : 0)),
 };
 
 /** スキーマ v5 の保存データ（休憩時間なし） */
@@ -121,10 +122,10 @@ describe('savePersisted / loadPersisted', () => {
     expect(loadPersisted().totalFocusSessions).toBe(0);
   });
 
-  it('v1の保存データはサウンド設定と履歴と目標を既定値で補ってv8へ移行する', () => {
+  it('v1の保存データはサウンド設定と履歴と目標を既定値で補ってv9へ移行する', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV1));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.settings).toEqual(saved.settings);
     expect(loaded.totalFocusSessions).toBe(5);
     expect(loaded.totalFocusSeconds).toBe(9000);
@@ -132,10 +133,10 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.history).toEqual([]);
   });
 
-  it('v2の保存データは履歴と目標を既定値で補ってv8へ移行する', () => {
+  it('v2の保存データは履歴と目標を既定値で補ってv9へ移行する', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV2));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.settings).toEqual(saved.settings);
     expect(loaded.sound).toEqual(saved.sound);
     expect(loaded.totalFocusSessions).toBe(5);
@@ -143,10 +144,10 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.history).toEqual([]);
   });
 
-  it('v3の保存データは目標と最長集中セッションを既定値で補ってv8へ移行し、履歴と累計を保つ', () => {
+  it('v3の保存データは目標と最長集中セッションを既定値で補ってv9へ移行し、履歴と累計を保つ', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV3));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.dailyGoalSessions).toBe(DEFAULT_PERSISTED.dailyGoalSessions);
     expect(loaded.history).toEqual(migratedHistory);
     expect(loaded.totalFocusSessions).toBe(5);
@@ -198,10 +199,10 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.totalFocusSessions).toBe(5);
   });
 
-  it('v5の保存データは休憩時間を0で補ってv8へ移行し、設定・履歴・累計・最長を保つ', () => {
+  it('v5の保存データは休憩時間を0で補ってv9へ移行し、設定・履歴・累計・最長を保つ', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV5));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.history).toEqual(migratedHistory);
     expect(loaded.settings).toEqual(saved.settings);
     expect(loaded.dailyGoalSessions).toBe(6);
@@ -209,10 +210,10 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.totalFocusSessions).toBe(5);
   });
 
-  it('v4の保存データは最長集中セッションを0で補ってv8へ移行し、設定・履歴・累計を保つ', () => {
+  it('v4の保存データは最長集中セッションを0で補ってv9へ移行し、設定・履歴・累計を保つ', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedV4));
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.longestFocusSeconds).toBe(0);
     expect(loaded.settings).toEqual(saved.settings);
     expect(loaded.history).toEqual(migratedHistory);
@@ -220,7 +221,7 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.dailyGoalSessions).toBe(6);
   });
 
-  it('v4の各項目が不正なときは既定値で補ってv8へ移行する', () => {
+  it('v4の各項目が不正なときは既定値で補ってv9へ移行する', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -234,7 +235,7 @@ describe('savePersisted / loadPersisted', () => {
       }),
     );
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.settings).toEqual(DEFAULT_PERSISTED.settings);
     expect(loaded.sound).toEqual(DEFAULT_SOUND);
     expect(loaded.dailyGoalSessions).toBe(DEFAULT_PERSISTED.dailyGoalSessions);
@@ -243,7 +244,7 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.longestFocusSeconds).toBe(0);
   });
 
-  it('v5の各項目が不正なときは既定値で補ってv8へ移行する', () => {
+  it('v5の各項目が不正なときは既定値で補ってv9へ移行する', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -258,7 +259,7 @@ describe('savePersisted / loadPersisted', () => {
       }),
     );
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.settings).toEqual(DEFAULT_PERSISTED.settings);
     expect(loaded.sound).toEqual(DEFAULT_SOUND);
     expect(loaded.dailyGoalSessions).toBe(DEFAULT_PERSISTED.dailyGoalSessions);
@@ -267,7 +268,7 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.longestFocusSeconds).toBe(0);
   });
 
-  it('v6の保存データは休憩回数を0で補ってv8へ移行し、履歴と累計を保つ', () => {
+  it('v6の保存データは休憩回数を0で補ってv9へ移行し、履歴と累計を保つ', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -282,7 +283,7 @@ describe('savePersisted / loadPersisted', () => {
       }),
     );
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.history).toEqual([
       { date: '2026-12-12', sessions: 2, focusSeconds: 3000, breakSeconds: 600, breakSessions: 0 },
     ]);
@@ -290,7 +291,7 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.longestFocusSeconds).toBe(1800);
   });
 
-  it('v7の保存データは最短集中セッションを0で補ってv8へ移行し、履歴と最長を保つ', () => {
+  it('v7の保存データは最短集中セッションを0で補ってv9へ移行し、履歴と最長を保つ', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -313,13 +314,13 @@ describe('savePersisted / loadPersisted', () => {
       }),
     );
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.shortestFocusSeconds).toBe(0);
     expect(loaded.longestFocusSeconds).toBe(1800);
     expect(loaded.history).toEqual(saved.history);
   });
 
-  it('v7の各項目が不正なときは既定値で補ってv8へ移行する', () => {
+  it('v7の各項目が不正なときは既定値で補ってv9へ移行する', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -334,7 +335,7 @@ describe('savePersisted / loadPersisted', () => {
       }),
     );
     const loaded = loadPersisted();
-    expect(loaded.version).toBe(8);
+    expect(loaded.version).toBe(9);
     expect(loaded.settings).toEqual(DEFAULT_PERSISTED.settings);
     expect(loaded.sound).toEqual(DEFAULT_SOUND);
     expect(loaded.dailyGoalSessions).toBe(DEFAULT_PERSISTED.dailyGoalSessions);
@@ -342,6 +343,27 @@ describe('savePersisted / loadPersisted', () => {
     expect(loaded.totalFocusSessions).toBe(0);
     expect(loaded.longestFocusSeconds).toBe(0);
     expect(loaded.shortestFocusSeconds).toBe(0);
+  });
+
+  it('v8の保存データは中央値の分布を空で補ってv9へ移行し、他を保つ', () => {
+    const { focusSessionMinuteCounts: _counts, ...rest } = saved;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rest, version: 8 }));
+    const loaded = loadPersisted();
+    expect(loaded.version).toBe(9);
+    expect(loaded.focusSessionMinuteCounts).toHaveLength(121);
+    expect(loaded.focusSessionMinuteCounts.every((c) => c === 0)).toBe(true);
+    expect(loaded.shortestFocusSeconds).toBe(900);
+    expect(loaded.history).toEqual(saved.history);
+  });
+
+  it('中央値の分布が不正なときは空の分布で読み込む', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...saved, focusSessionMinuteCounts: [1, -1] }),
+    );
+    const loaded = loadPersisted();
+    expect(loaded.focusSessionMinuteCounts).toHaveLength(121);
+    expect(loaded.focusSessionMinuteCounts.every((c) => c === 0)).toBe(true);
   });
 
   it('最長集中セッションが負の数のときは0にする', () => {

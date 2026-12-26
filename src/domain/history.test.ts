@@ -19,6 +19,9 @@ import {
   monthlyBreakSeconds,
   recordBreakSession,
   weeklyBreakSessions,
+  emptyFocusSessionMinuteCounts,
+  recordFocusSessionMinute,
+  medianFocusSeconds,
   type HistoryDay,
 } from './history';
 
@@ -509,5 +512,35 @@ describe('weeklyBreakSessions', () => {
     expect(recordBreakSession([], new Date(2026, 11, 13, 10, 0), 300)).toEqual([
       { date: '2026-12-13', sessions: 0, focusSeconds: 0, breakSeconds: 300, breakSessions: 1 },
     ]);
+  });
+});
+
+describe('集中セッションの中央値', () => {
+  it('記録がなければ0秒を返す', () => {
+    expect(medianFocusSeconds(emptyFocusSessionMinuteCounts())).toBe(0);
+  });
+
+  it('奇数件では真ん中の長さを返す', () => {
+    let counts = emptyFocusSessionMinuteCounts();
+    counts = recordFocusSessionMinute(counts, 15);
+    counts = recordFocusSessionMinute(counts, 25);
+    counts = recordFocusSessionMinute(counts, 25);
+    counts = recordFocusSessionMinute(counts, 50);
+    counts = recordFocusSessionMinute(counts, 10);
+    expect(medianFocusSeconds(counts)).toBe(25 * 60);
+  });
+
+  it('偶数件では真ん中2件の平均を分単位で四捨五入して返す', () => {
+    let counts = emptyFocusSessionMinuteCounts();
+    counts = recordFocusSessionMinute(counts, 25);
+    counts = recordFocusSessionMinute(counts, 26);
+    // (25+26)/2=25.5分 → 26分
+    expect(medianFocusSeconds(counts)).toBe(26 * 60);
+  });
+
+  it('範囲外の分は記録しない', () => {
+    const counts = emptyFocusSessionMinuteCounts();
+    expect(recordFocusSessionMinute(counts, 0)).toEqual(counts);
+    expect(recordFocusSessionMinute(counts, 121)).toEqual(counts);
   });
 });
