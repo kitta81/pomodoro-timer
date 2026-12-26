@@ -140,7 +140,7 @@ describe('usePomodoro', () => {
       version: number;
       sound: { enabled: boolean; volume: number };
     };
-    expect(parsed.version).toBe(8);
+    expect(parsed.version).toBe(9);
     expect(parsed.sound).toEqual({ enabled: false, volume: 30 });
   });
 
@@ -340,8 +340,11 @@ describe('usePomodoro', () => {
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(60 * 1000));
     expect(result.current.shortestFocusSeconds).toBe(60);
+    // 2分・3分・1分の中央値は2分
+    expect(result.current.medianFocusSeconds).toBe(120);
     act(() => result.current.resetTotals());
     expect(result.current.shortestFocusSeconds).toBe(0);
+    expect(result.current.medianFocusSeconds).toBe(0);
   });
 
   it('累計のリセットで最長集中セッションも消える', () => {

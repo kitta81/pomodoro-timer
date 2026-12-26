@@ -6,8 +6,10 @@ import {
   todayFocusSeconds,
   todaySessions,
   monthlyBreakSeconds,
+  medianFocusSeconds,
   monthlyFocusSeconds,
   monthlySessions,
+  recordFocusSessionMinute,
   weeklyBreakSessions,
   weeklyDailyAverageFocusSeconds,
   weekdayFocusSeconds,
@@ -25,6 +27,7 @@ import {
   startTimer,
   tick,
 } from '../domain/logic';
+import { emptyFocusSessionMinuteCounts } from '../domain/history';
 import { loadPersisted, savePersisted, SCHEMA_VERSION } from '../domain/storage';
 import type { HistoryDay, PomodoroState, SoundSettings, TimerSettings } from '../domain/types';
 
@@ -39,6 +42,9 @@ export function usePomodoro() {
   const [dailyGoalSessions, setDailyGoalSessions] = useState(persisted.dailyGoalSessions);
   const [longestFocusSeconds, setLongestFocusSeconds] = useState(persisted.longestFocusSeconds);
   const [shortestFocusSeconds, setShortestFocusSeconds] = useState(persisted.shortestFocusSeconds);
+  const [focusSessionMinuteCounts, setFocusSessionMinuteCounts] = useState(
+    persisted.focusSessionMinuteCounts,
+  );
   const [state, setStateInternal] = useState<PomodoroState>(() =>
     createTimer(persisted.settings, {
       totalFocusSessions: persisted.totalFocusSessions,
@@ -95,6 +101,9 @@ export function usePomodoro() {
       setShortestFocusSeconds((prevShortest) =>
         prevShortest === 0 ? duration : Math.min(prevShortest, duration),
       );
+      setFocusSessionMinuteCounts((prevCounts) =>
+        recordFocusSessionMinute(prevCounts, duration / 60),
+      );
     } else if (prev.phase !== 'focus' && state.phase === 'focus' && prev.status === 'running') {
       play('toast');
     }
@@ -121,6 +130,7 @@ export function usePomodoro() {
       totalFocusSeconds: state.totalFocusSeconds,
       longestFocusSeconds,
       shortestFocusSeconds,
+      focusSessionMinuteCounts,
     });
   }, [
     settings,
@@ -131,6 +141,7 @@ export function usePomodoro() {
     state.totalFocusSeconds,
     longestFocusSeconds,
     shortestFocusSeconds,
+    focusSessionMinuteCounts,
   ]);
 
   const start = () => setState((prev) => startTimer(prev));
@@ -168,6 +179,7 @@ export function usePomodoro() {
     setHistory([]);
     setLongestFocusSeconds(0);
     setShortestFocusSeconds(0);
+    setFocusSessionMinuteCounts(emptyFocusSessionMinuteCounts());
     setState((prev) => ({
       ...prev,
       totalFocusSessions: 0,
@@ -190,6 +202,7 @@ export function usePomodoro() {
     monthlyFocusSeconds: monthlyFocusSeconds(history, now),
     longestFocusSeconds,
     shortestFocusSeconds,
+    medianFocusSeconds: medianFocusSeconds(focusSessionMinuteCounts),
     monthlySessions: monthlySessions(history, now),
     monthlyBreakSeconds: monthlyBreakSeconds(history, now),
     weekdayFocusSeconds: weekdayFocusSeconds(history, now),

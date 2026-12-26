@@ -256,3 +256,45 @@ export function lastNDays(history: HistoryDay[], days: number, todayString: stri
   }
   return result;
 }
+
+/** 集中時間の設定範囲（分）。中央値の分布はこの範囲の分単位で持つ */
+export const MAX_FOCUS_MINUTES = 120;
+
+/** 中央値計算用の空の分布（添字が集中時間の分、値がその長さで完了した回数） */
+export function emptyFocusSessionMinuteCounts(): number[] {
+  return Array.from({ length: MAX_FOCUS_MINUTES + 1 }, () => 0);
+}
+
+/** 完了した集中セッションを分布に記録する。範囲外の分は記録しない */
+export function recordFocusSessionMinute(counts: number[], minutes: number): number[] {
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_FOCUS_MINUTES) {
+    return counts;
+  }
+  const next = [...counts];
+  next[minutes] += 1;
+  return next;
+}
+
+/**
+ * 分布から集中セッションの中央値（秒）を返す。記録がなければ0。
+ * 偶数件では真ん中2件の平均になるため、表示に合わせて分単位で四捨五入する。
+ */
+export function medianFocusSeconds(counts: number[]): number {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  if (total === 0) {
+    return 0;
+  }
+  const valueAt = (position: number): number => {
+    let seen = 0;
+    for (let minutes = 0; minutes < counts.length; minutes++) {
+      seen += counts[minutes];
+      if (position < seen) {
+        return minutes;
+      }
+    }
+    return counts.length - 1;
+  };
+  const lower = valueAt(Math.floor((total - 1) / 2));
+  const upper = valueAt(Math.floor(total / 2));
+  return Math.round((lower + upper) / 2) * 60;
+}
