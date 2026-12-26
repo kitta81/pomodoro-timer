@@ -12,6 +12,7 @@ import {
   recordFocusSessionMinute,
   weeklyBreakSessions,
   weeklyDailyAverageFocusSeconds,
+  weeklyFocusChangePercent,
   weekdayFocusSeconds,
   weeklyFocusSeconds,
 } from '../domain/history';
@@ -199,6 +200,7 @@ export function usePomodoro() {
     weeklyFocusSeconds: weeklyFocusSeconds(history, now),
     weeklyDailyAverageFocusSeconds: weeklyDailyAverageFocusSeconds(history, now),
     weeklyBreakSessions: weeklyBreakSessions(history, now),
+    weeklyFocusChangePercent: weeklyFocusChangePercent(history, now),
     monthlyFocusSeconds: monthlyFocusSeconds(history, now),
     longestFocusSeconds,
     shortestFocusSeconds,

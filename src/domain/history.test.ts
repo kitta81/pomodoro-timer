@@ -22,6 +22,7 @@ import {
   emptyFocusSessionMinuteCounts,
   recordFocusSessionMinute,
   medianFocusSeconds,
+  weeklyFocusChangePercent,
   type HistoryDay,
 } from './history';
 
@@ -542,5 +543,45 @@ describe('集中セッションの中央値', () => {
     const counts = emptyFocusSessionMinuteCounts();
     expect(recordFocusSessionMinute(counts, 0)).toEqual(counts);
     expect(recordFocusSessionMinute(counts, 121)).toEqual(counts);
+  });
+});
+
+describe('weeklyFocusChangePercent', () => {
+  const day = (date: string, focusSeconds: number): HistoryDay => ({
+    date,
+    sessions: 1,
+    focusSeconds,
+    breakSeconds: 0,
+    breakSessions: 0,
+  });
+  // 今日は2026-12-27。直近7日は12/21〜12/27、その前7日は12/14〜12/20
+  const today = new Date(2026, 11, 27);
+
+  it('直近7日が前の7日より多いとき増加率を返す', () => {
+    const history = [day('2026-12-20', 6000), day('2026-12-27', 7200)];
+    expect(weeklyFocusChangePercent(history, today)).toBe(20);
+  });
+
+  it('直近7日が前の7日より少ないとき負の増減率を返す', () => {
+    const history = [day('2026-12-14', 6000), day('2026-12-21', 4500)];
+    expect(weeklyFocusChangePercent(history, today)).toBe(-25);
+  });
+
+  it('両期間とも記録がなければ0を返す', () => {
+    expect(weeklyFocusChangePercent([], today)).toBe(0);
+  });
+
+  it('前の7日が0で直近に記録があるときはnullを返す', () => {
+    expect(weeklyFocusChangePercent([day('2026-12-27', 1500)], today)).toBeNull();
+  });
+
+  it('14日前と未来日の記録は含めない', () => {
+    const history = [
+      day('2026-12-13', 99999),
+      day('2026-12-28', 99999),
+      day('2026-12-20', 6000),
+      day('2026-12-27', 6000),
+    ];
+    expect(weeklyFocusChangePercent(history, today)).toBe(0);
   });
 });
