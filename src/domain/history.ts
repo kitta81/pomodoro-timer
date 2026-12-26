@@ -179,10 +179,12 @@ export function weeklyDailyAverageFocusSeconds(history: HistoryDay[], date: Date
  */
 export function weeklyFocusChangePercent(history: HistoryDay[], date: Date): number | null {
   const current = weeklyFocusSeconds(history, date);
+  // 正午で生成する。00:00 だと夏時間の移行日などに日付がずれることがあるため
   const previousEnd = new Date(
     date.getFullYear(),
     date.getMonth(),
     date.getDate() - WEEKLY_TOTAL_DAYS,
+    12,
   );
   const previous = weeklyFocusSeconds(history, previousEnd);
   if (previous === 0) {
