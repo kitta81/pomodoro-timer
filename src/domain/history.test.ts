@@ -23,6 +23,7 @@ import {
   recordFocusSessionMinute,
   medianFocusSeconds,
   weeklyFocusChangePercent,
+  averageBreakSeconds,
   type HistoryDay,
 } from './history';
 
@@ -583,5 +584,42 @@ describe('weeklyFocusChangePercent', () => {
       day('2026-12-27', 6000),
     ];
     expect(weeklyFocusChangePercent(history, today)).toBe(0);
+  });
+});
+
+describe('averageBreakSeconds', () => {
+  const day = (date: string, breakSeconds: number, breakSessions: number): HistoryDay => ({
+    date,
+    sessions: 0,
+    focusSeconds: 0,
+    breakSeconds,
+    breakSessions,
+  });
+  const today = new Date(2026, 11, 27);
+
+  it('保持している履歴の休憩時間合計を休憩回数で割った平均を返す', () => {
+    const history = [day('2026-12-26', 5 * 60, 1), day('2026-12-27', 15 * 60, 1)];
+    expect(averageBreakSeconds(history, today)).toBe(10 * 60);
+  });
+
+  it('平均は分単位で四捨五入する', () => {
+    const history = [day('2026-12-27', 11 * 60, 2)];
+    // 5.5分 → 6分
+    expect(averageBreakSeconds(history, today)).toBe(6 * 60);
+  });
+
+  it('休憩記録がなければ0を返す', () => {
+    expect(averageBreakSeconds([], today)).toBe(0);
+    expect(averageBreakSeconds([day('2026-12-27', 600, 0)], today)).toBe(0);
+  });
+
+  it('休憩回数が0の旧スキーマ移行データは平均計算から除外する', () => {
+    const history = [day('2026-12-26', 600, 0), day('2026-12-27', 300, 1)];
+    expect(averageBreakSeconds(history, today)).toBe(5 * 60);
+  });
+
+  it('未来日の記録は含めない', () => {
+    const history = [day('2026-12-27', 5 * 60, 1), day('2026-12-28', 60 * 60, 1)];
+    expect(averageBreakSeconds(history, today)).toBe(5 * 60);
   });
 });
