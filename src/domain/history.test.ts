@@ -613,6 +613,11 @@ describe('averageBreakSeconds', () => {
     expect(averageBreakSeconds([day('2026-12-27', 600, 0)], today)).toBe(0);
   });
 
+  it('休憩回数が0の旧スキーマ移行データは平均計算から除外する', () => {
+    const history = [day('2026-12-26', 600, 0), day('2026-12-27', 300, 1)];
+    expect(averageBreakSeconds(history, today)).toBe(5 * 60);
+  });
+
   it('未来日の記録は含めない', () => {
     const history = [day('2026-12-27', 5 * 60, 1), day('2026-12-28', 60 * 60, 1)];
     expect(averageBreakSeconds(history, today)).toBe(5 * 60);

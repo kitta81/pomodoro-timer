@@ -240,7 +240,9 @@ export function averageBreakSeconds(history: HistoryDay[], date: Date): number {
   let totalSeconds = 0;
   let totalSessions = 0;
   for (const day of history) {
-    if (day.date > today) {
+    // 休憩回数が0の日は、回数を記録していなかった旧スキーマの移行データであり得るため、
+    // 時間だけを合計に入れると平均が歪む。回数がある日だけを対象にする
+    if (day.date > today || day.breakSessions === 0) {
       continue;
     }
     totalSeconds += day.breakSeconds;
