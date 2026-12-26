@@ -27,6 +27,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -55,6 +56,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -82,6 +84,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -109,6 +112,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -136,6 +140,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -163,6 +168,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -190,6 +196,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -217,6 +224,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -244,6 +252,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -270,6 +279,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={0}
         weeklyDailyAverageFocusSeconds={0}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={0}
         monthlyBreakSeconds={0}
         longestFocusSeconds={0}
@@ -296,6 +306,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -323,6 +334,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -350,6 +362,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -377,6 +390,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -407,6 +421,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -425,6 +440,62 @@ describe('SessionStats', () => {
     expect(screen.getByText('20min')).toBeInTheDocument();
   });
 
+  it('集中時間の前週比を符号付きで漢字を使わないラベルで表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
+        monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
+        longestFocusSeconds={50 * 60}
+        shortestFocusSeconds={15 * 60}
+        medianFocusSeconds={20 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('ゼンシュウヒ')).toBeInTheDocument();
+    expect(screen.getByText('+20%')).toBeInTheDocument();
+  });
+
+  it('前週の記録がないとき前週比は---と表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        weeklyBreakSessions={9}
+        weeklyFocusChangePercent={null}
+        monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
+        longestFocusSeconds={50 * 60}
+        shortestFocusSeconds={15 * 60}
+        medianFocusSeconds={20 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('ゼンシュウヒ')).toBeInTheDocument();
+    expect(screen.getByText('---')).toBeInTheDocument();
+  });
+
   it('リセットボタンを押すと onResetTotals が呼ばれる', async () => {
     const user = userEvent.setup();
     const onResetTotals = vi.fn();
@@ -436,6 +507,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -462,6 +534,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={150 * 60}
         weeklyDailyAverageFocusSeconds={21 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -489,6 +562,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={225 * 60}
         weeklyDailyAverageFocusSeconds={32 * 60}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
@@ -514,6 +588,7 @@ describe('SessionStats', () => {
         weeklyFocusSeconds={0}
         weeklyDailyAverageFocusSeconds={0}
         weeklyBreakSessions={9}
+        weeklyFocusChangePercent={20}
         monthlyFocusSeconds={300 * 60}
         monthlyBreakSeconds={60 * 60}
         longestFocusSeconds={50 * 60}
