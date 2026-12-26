@@ -65,9 +65,9 @@ export interface PomodoroState {
   limitBreak: boolean;
 }
 
-/** localStorage に保存する内容（スキーマ v8） */
+/** localStorage に保存する内容（スキーマ v9） */
 export interface PersistedPomodoro {
-  version: 8;
+  version: 9;
   settings: TimerSettings;
   sound: SoundSettings;
   /** 1日の目標セッション数。変更してもタイマーはリセットしないため settings とは分ける */
@@ -80,4 +80,6 @@ export interface PersistedPomodoro {
   longestFocusSeconds: number;
   /** これまでに完了した集中セッションのうち最も短かった1回の長さ（秒）。記録がなければ0 */
   shortestFocusSeconds: number;
+  /** 中央値計算用の分布（添字が集中時間の分、値がその長さで完了した回数。長さ121） */
+  focusSessionMinuteCounts: number[];
 }

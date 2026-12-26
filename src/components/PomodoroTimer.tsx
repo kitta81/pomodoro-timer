@@ -75,6 +75,7 @@ export default function PomodoroTimer() {
     monthlyFocusSeconds,
     longestFocusSeconds,
     shortestFocusSeconds,
+    medianFocusSeconds,
     monthlySessions,
     monthlyBreakSeconds,
     weekdayFocusSeconds,
@@ -221,6 +222,7 @@ export default function PomodoroTimer() {
         monthlyFocusSeconds={monthlyFocusSeconds}
         longestFocusSeconds={longestFocusSeconds}
         shortestFocusSeconds={shortestFocusSeconds}
+        medianFocusSeconds={medianFocusSeconds}
         monthlySessions={monthlySessions}
         monthlyBreakSeconds={monthlyBreakSeconds}
         weekdayFocusSeconds={weekdayFocusSeconds}

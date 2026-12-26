@@ -346,8 +346,10 @@ describe('savePersisted / loadPersisted', () => {
   });
 
   it('v8の保存データは中央値の分布を空で補ってv9へ移行し、他を保つ', () => {
-    const { focusSessionMinuteCounts: _counts, ...rest } = saved;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rest, version: 8 }));
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...saved, version: 8, focusSessionMinuteCounts: undefined }),
+    );
     const loaded = loadPersisted();
     expect(loaded.version).toBe(9);
     expect(loaded.focusSessionMinuteCounts).toHaveLength(121);
