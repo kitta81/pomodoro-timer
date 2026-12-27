@@ -67,6 +67,7 @@ export default function PomodoroTimer() {
     settings,
     sound,
     todayFocusSeconds,
+    todayBreakSeconds,
     todaySessions,
     dailyGoalSessions,
     weeklyFocusSeconds,
@@ -218,6 +219,7 @@ export default function PomodoroTimer() {
         totalFocusSessions={state.totalFocusSessions}
         totalFocusSeconds={state.totalFocusSeconds}
         todayFocusSeconds={todayFocusSeconds}
+        todayBreakSeconds={todayBreakSeconds}
         weeklyFocusSeconds={weeklyFocusSeconds}
         weeklyDailyAverageFocusSeconds={weeklyDailyAverageFocusSeconds}
         weeklyBreakSessions={weeklyBreakSessions}
