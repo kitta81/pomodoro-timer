@@ -17,6 +17,7 @@ import {
   monthlySessions,
   migrateLegacyHistory,
   monthlyBreakSeconds,
+  todayBreakSeconds,
   recordBreakSession,
   weeklyBreakSessions,
   emptyFocusSessionMinuteCounts,
@@ -621,5 +622,17 @@ describe('averageBreakSeconds', () => {
   it('未来日の記録は含めない', () => {
     const history = [day('2026-12-27', 5 * 60, 1), day('2026-12-28', 60 * 60, 1)];
     expect(averageBreakSeconds(history, today)).toBe(5 * 60);
+  });
+});
+
+describe('todayBreakSeconds', () => {
+  it('今日の休憩時間だけを合計する', () => {
+    const history = [
+      { date: '2026-12-22', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-23', sessions: 2, focusSeconds: 3000, breakSeconds: 900, breakSessions: 2 },
+      { date: '2026-12-24', sessions: 1, focusSeconds: 1500, breakSeconds: 600, breakSessions: 1 },
+    ];
+    expect(todayBreakSeconds(history, new Date(2026, 11, 23, 18, 0))).toBe(900);
+    expect(todayBreakSeconds([], new Date(2026, 11, 23))).toBe(0);
   });
 });
