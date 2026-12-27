@@ -222,6 +222,12 @@ export function monthlySessions(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.sessions, 0);
 }
 
+/** 指定した日の休憩時間の合計（秒）を返す。記録がなければ0 */
+export function todayBreakSeconds(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  return history.find((day) => day.date === today)?.breakSeconds ?? 0;
+}
+
 /** 今月1日から指定した日までの休憩時間の合計（秒）を返す。先月と未来日の記録は含めない */
 export function monthlyBreakSeconds(history: HistoryDay[], date: Date): number {
   const today = toDateString(date);
