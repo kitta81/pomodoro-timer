@@ -816,4 +816,68 @@ describe('SessionStats', () => {
     expect(screen.getByText('コンゲツブレイクカイスウ')).toBeInTheDocument();
     expect(screen.getByText('7カイ')).toBeInTheDocument();
   });
+
+  it('今月の休憩時間割合を集中と休憩の合計に対する整数%で表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={5}
+        totalFocusSeconds={90 * 60}
+        todayFocusSeconds={25 * 60}
+        todayBreakSeconds={12 * 60}
+        weeklyFocusSeconds={150 * 60}
+        weeklyDailyAverageFocusSeconds={21 * 60}
+        weeklyBreakSessions={9}
+        weeklyBreakSeconds={45 * 60}
+        weeklyFocusChangePercent={20}
+        monthlyFocusSeconds={300 * 60}
+        monthlyBreakSeconds={60 * 60}
+        monthlyBreakSessions={7}
+        averageBreakSeconds={10 * 60}
+        longestFocusSeconds={50 * 60}
+        shortestFocusSeconds={15 * 60}
+        medianFocusSeconds={20 * 60}
+        monthlySessions={12}
+        cycleFocusSessions={1}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[11 * 60, 22 * 60, 0, 0, 0, 0, 33 * 60]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('コンゲツブレイクワリアイ')).toBeInTheDocument();
+    expect(screen.getByText('17%')).toBeInTheDocument();
+  });
+
+  it('今月の記録がなければ休憩時間割合は0%と表示する', () => {
+    render(
+      <SessionStats
+        totalFocusSessions={0}
+        totalFocusSeconds={0}
+        todayFocusSeconds={0}
+        todayBreakSeconds={0}
+        weeklyFocusSeconds={0}
+        weeklyDailyAverageFocusSeconds={0}
+        weeklyBreakSessions={0}
+        weeklyBreakSeconds={0}
+        weeklyFocusChangePercent={20}
+        monthlyFocusSeconds={0}
+        monthlyBreakSeconds={0}
+        monthlyBreakSessions={0}
+        averageBreakSeconds={0}
+        longestFocusSeconds={0}
+        shortestFocusSeconds={0}
+        medianFocusSeconds={0}
+        monthlySessions={0}
+        cycleFocusSessions={0}
+        todaySessions={3}
+        dailyGoalSessions={8}
+        sessionsBeforeLongBreak={4}
+        weekdayFocusSeconds={[0, 0, 0, 0, 0, 0, 0]}
+        onResetTotals={() => undefined}
+      />,
+    );
+    expect(screen.getByText('コンゲツブレイクワリアイ')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
+  });
 });
