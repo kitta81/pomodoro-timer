@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.14.0...pomodoro-timer-v0.15.0) (2026-12-28)
+
+
+### 新機能
+
+* 今月の休憩セッション数を表示する ([#78](https://github.com/kitta81/pomodoro-timer/issues/78)) ([b738361](https://github.com/kitta81/pomodoro-timer/commit/b738361d783c3d71903ba6ad64cdc639452ae36a))
+
 ## [0.14.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.13.0...pomodoro-timer-v0.14.0) (2026-12-28)
 
 
