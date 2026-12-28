@@ -39,6 +39,8 @@ interface SessionStatsProps {
   monthlySessions: number;
   /** 今月1日から今日までに完了した休憩時間の合計（秒） */
   monthlyBreakSeconds: number;
+  /** 今月1日から今日までに完了した休憩の回数 */
+  monthlyBreakSessions: number;
   /** 休憩セッション1回あたりの平均時間（秒） */
   averageBreakSeconds: number;
   cycleFocusSessions: number;
@@ -68,6 +70,7 @@ export default function SessionStats({
   medianFocusSeconds,
   monthlySessions,
   monthlyBreakSeconds,
+  monthlyBreakSessions,
   averageBreakSeconds,
   cycleFocusSessions,
   todaySessions,
@@ -108,6 +111,7 @@ export default function SessionStats({
           { label: 'コンゲツ', value: formatTotalTime(monthlyFocusSeconds) },
           { label: 'コンゲツカイスウ', value: `${monthlySessions}カイ` },
           { label: 'コンゲツブレイク', value: formatTotalTime(monthlyBreakSeconds) },
+          { label: 'コンゲツブレイクカイスウ', value: `${monthlyBreakSessions}カイ` },
           { label: 'ブレイクヘイキン', value: formatTotalTime(averageBreakSeconds) },
           { label: 'サイチョウ', value: formatTotalTime(longestFocusSeconds) },
           { label: 'ヘイキン', value: formatTotalTime(averageFocusSeconds) },

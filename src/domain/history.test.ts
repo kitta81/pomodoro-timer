@@ -17,6 +17,7 @@ import {
   monthlySessions,
   migrateLegacyHistory,
   monthlyBreakSeconds,
+  monthlyBreakSessions,
   todayBreakSeconds,
   recordBreakSession,
   weeklyBreakSessions,
@@ -410,6 +411,24 @@ describe('monthlyBreakSeconds', () => {
     ];
     expect(monthlyBreakSeconds(history, new Date(2026, 11, 23))).toBe(0);
     expect(monthlyBreakSeconds([], new Date(2026, 11, 23))).toBe(0);
+  });
+});
+
+describe('monthlyBreakSessions', () => {
+  it('今月1日から今日までの休憩回数を合計する', () => {
+    const history = [
+      { date: '2026-12-01', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-23', sessions: 1, focusSeconds: 1500, breakSeconds: 900, breakSessions: 3 },
+    ];
+    expect(monthlyBreakSessions(history, new Date(2026, 11, 23, 18, 0))).toBe(4);
+  });
+  it('先月と未来日の記録は含めず、記録がなければ0', () => {
+    const history = [
+      { date: '2026-11-30', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-24', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+    ];
+    expect(monthlyBreakSessions(history, new Date(2026, 11, 23))).toBe(0);
+    expect(monthlyBreakSessions([], new Date(2026, 11, 23))).toBe(0);
   });
 });
 

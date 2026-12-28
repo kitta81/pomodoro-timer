@@ -248,6 +248,15 @@ export function monthlyBreakSeconds(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.breakSeconds, 0);
 }
 
+/** 今月1日から指定した日までの休憩回数の合計を返す。先月と未来日の記録は含めない */
+export function monthlyBreakSessions(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  const monthStart = `${today.slice(0, 7)}-01`;
+  return history
+    .filter((day) => day.date >= monthStart && day.date <= today)
+    .reduce((sum, day) => sum + day.breakSessions, 0);
+}
+
 /**
  * 保持している履歴（過去31日分）の休憩セッション1回あたりの平均時間（秒）を返す。
  * 表示が分単位のため分で四捨五入する。休憩記録がなければ0。未来日の記録は含めない。
