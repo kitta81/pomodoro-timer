@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.13.0...pomodoro-timer-v0.14.0) (2026-12-28)
+
+
+### 新機能
+
+* 今週の休憩時間合計を統計に表示する ([#73](https://github.com/kitta81/pomodoro-timer/issues/73)) ([7425a17](https://github.com/kitta81/pomodoro-timer/commit/7425a17863dc64aa2b62360c9ba07128bf136f24))
+
 ## [0.13.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.12.0...pomodoro-timer-v0.13.0) (2026-12-27)
 
 
