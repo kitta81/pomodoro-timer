@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.15.0...pomodoro-timer-v0.16.0) (2026-12-28)
+
+
+### 新機能
+
+* 今月の休憩時間割合表示を追加 ([#81](https://github.com/kitta81/pomodoro-timer/issues/81)) ([b475136](https://github.com/kitta81/pomodoro-timer/commit/b4751366f3caa1f092e5274a59e22955039a55fd))
+
 ## [0.15.0](https://github.com/kitta81/pomodoro-timer/compare/pomodoro-timer-v0.14.0...pomodoro-timer-v0.15.0) (2026-12-28)
 
 
