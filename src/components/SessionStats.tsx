@@ -82,6 +82,10 @@ export default function SessionStats({
   // 集中セッション1回あたりの平均時間。表示が分単位のため分で四捨五入して秒に戻す。記録がなければ0
   const averageFocusSeconds =
     totalFocusSessions > 0 ? Math.round(totalFocusSeconds / 60 / totalFocusSessions) * 60 : 0;
+  // 今月の休憩時間割合。集中＋休憩の合計に対する休憩の割合（整数%）。記録がなければ0
+  const monthlyTotalSeconds = monthlyFocusSeconds + monthlyBreakSeconds;
+  const monthlyBreakPercent =
+    monthlyTotalSeconds > 0 ? Math.round((monthlyBreakSeconds / monthlyTotalSeconds) * 100) : 0;
   const goalPercent =
     dailyGoalSessions > 0
       ? Math.min(100, Math.round((todaySessions / dailyGoalSessions) * 100))
@@ -112,6 +116,7 @@ export default function SessionStats({
           { label: 'コンゲツカイスウ', value: `${monthlySessions}カイ` },
           { label: 'コンゲツブレイク', value: formatTotalTime(monthlyBreakSeconds) },
           { label: 'コンゲツブレイクカイスウ', value: `${monthlyBreakSessions}カイ` },
+          { label: 'コンゲツブレイクワリアイ', value: `${monthlyBreakPercent}%` },
           { label: 'ブレイクヘイキン', value: formatTotalTime(averageBreakSeconds) },
           { label: 'サイチョウ', value: formatTotalTime(longestFocusSeconds) },
           { label: 'ヘイキン', value: formatTotalTime(averageFocusSeconds) },
