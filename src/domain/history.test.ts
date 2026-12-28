@@ -20,6 +20,7 @@ import {
   todayBreakSeconds,
   recordBreakSession,
   weeklyBreakSessions,
+  weeklyBreakSeconds,
   emptyFocusSessionMinuteCounts,
   recordFocusSessionMinute,
   medianFocusSeconds,
@@ -515,6 +516,27 @@ describe('weeklyBreakSessions', () => {
     expect(recordBreakSession([], new Date(2026, 11, 13, 10, 0), 300)).toEqual([
       { date: '2026-12-13', sessions: 0, focusSeconds: 0, breakSeconds: 300, breakSessions: 1 },
     ]);
+  });
+});
+
+describe('weeklyBreakSeconds', () => {
+  it('今日を含む過去7日分の休憩時間を合計する', () => {
+    const history = [
+      { date: '2026-12-07', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-10', sessions: 2, focusSeconds: 3000, breakSeconds: 600, breakSessions: 2 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 900, breakSessions: 3 },
+    ];
+    expect(weeklyBreakSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(1800);
+  });
+
+  it('7日より前の記録と未来日の記録は合計に含めない', () => {
+    const history = [
+      { date: '2026-12-06', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 5 },
+      { date: '2026-12-13', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 1 },
+      { date: '2026-12-14', sessions: 1, focusSeconds: 1500, breakSeconds: 300, breakSessions: 7 },
+    ];
+    expect(weeklyBreakSeconds(history, new Date(2026, 11, 13, 18, 0))).toBe(300);
+    expect(weeklyBreakSeconds([], new Date(2026, 11, 13))).toBe(0);
   });
 });
 

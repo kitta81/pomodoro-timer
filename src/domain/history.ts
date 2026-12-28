@@ -204,6 +204,17 @@ export function weeklyBreakSessions(history: HistoryDay[], date: Date): number {
     .reduce((sum, day) => sum + day.breakSessions, 0);
 }
 
+/** 今日を含む過去7日分の休憩時間の合計（秒）を返す。期間外と未来日の記録は含めない */
+export function weeklyBreakSeconds(history: HistoryDay[], date: Date): number {
+  const today = toDateString(date);
+  const limit = toDateString(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - (WEEKLY_TOTAL_DAYS - 1)),
+  );
+  return history
+    .filter((day) => day.date >= limit && day.date <= today)
+    .reduce((sum, day) => sum + day.breakSeconds, 0);
+}
+
 /** 今月1日から指定した日までの集中時間の合計（秒）を返す。先月と未来日の記録は含めない */
 export function monthlyFocusSeconds(history: HistoryDay[], date: Date): number {
   const today = toDateString(date);
